@@ -1,5 +1,5 @@
 /* Telco Signal API developer portal. Plain CSS: no script, no web fonts, no external resources (the CSP allows only this file).
-   Look: a fixed 72 px header with section tabs, a nested documentation menu on the left, a blue-to-green gradient hero, service cards with link chips.
+   Look: a fixed 72 px header with section tabs, a documentation menu on the left, a blue-to-green gradient hero, service cards with link chips.
    Mobile first. Breakpoints: 640 (phone to large phone), 768 (tablet: section tabs appear), 1024 (menu docked), 1280 (page contents column). */
 :root {
   --bg: #ffffff; --bg-subtle: #f4f5f7; --surface: #ffffff; --text: #292b31; --muted: #5b616e; --border: #dee0e6; --border-strong: #cbced5;
@@ -69,20 +69,16 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Menu: titled groups (open by default), links, and nested groups for the signals. */
 .group { margin: 0 0 .5rem; }
-.group > summary, .sub > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-radius: var(--radius); }
-.group > summary { font-size: .95rem; font-weight: 650; color: var(--text); padding: .55rem .75rem; }
-.group > summary:hover, .sub > summary:hover { background: var(--bg-subtle); }
-.group > summary::-webkit-details-marker, .sub > summary::-webkit-details-marker { display: none; }
-.group > summary::after, .sub > summary::after { content: ""; width: .45rem; height: .45rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translateY(-2px); transition: transform .15s ease; flex: none; }
-.group:not([open]) > summary::after, .sub:not([open]) > summary::after { transform: rotate(-45deg); }
+.group > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-radius: var(--radius); font-size: .95rem; font-weight: 650; color: var(--text); padding: .55rem .75rem; }
+.group > summary:hover { background: var(--bg-subtle); }
+.group > summary::-webkit-details-marker { display: none; }
+.group > summary::after { content: ""; width: .45rem; height: .45rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translateY(-2px); transition: transform .15s ease; flex: none; }
+.group:not([open]) > summary::after { transform: rotate(-45deg); }
 .group ul { list-style: none; margin: .1rem 0 0; padding: 0; }
 .group li { max-width: none; }
 .group a { display: block; padding: .45rem .75rem; margin: 1px 0; color: var(--muted); text-decoration: none; border-radius: var(--radius); font-size: .92rem; line-height: 1.4; }
 .group a:hover { background: var(--bg-subtle); color: var(--text); }
 .group a[aria-current="page"] { background: var(--brand-soft); color: var(--brand-text); font-weight: 650; box-shadow: inset 3px 0 0 var(--brand); }
-.sub { margin: .15rem 0; }
-.sub > summary { font-size: .8rem; font-weight: 650; color: var(--text); padding: .4rem .75rem; letter-spacing: .01em; }
-.sub ul { margin-left: .75rem; padding-left: .25rem; border-left: 1px solid var(--border); }
 .toc { display: none; }
 .toc-title { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 .5rem; }
 .toc ul, .toc-inline ul { list-style: none; margin: 0; padding: 0; }
@@ -157,8 +153,6 @@ tbody tr:last-child td { border-bottom: 0; }
 .service .links li { max-width: none; }
 .service .links a { display: inline-block; padding: .25rem .8rem; border: 1px solid var(--border-strong); border-radius: 99px; font-size: .85rem; font-weight: 550; text-decoration: none; color: var(--brand-text); }
 .service .links a:hover { background: var(--brand-soft); border-color: var(--brand); }
-.group-label { margin: 2rem 0 .25rem; font-size: 1.15rem; font-weight: 700; }
-.group-note { margin: 0 0 .25rem; color: var(--muted); }
 .steps { list-style: none; counter-reset: step; padding: 0; margin: 1rem 0; display: grid; gap: .75rem; }
 .steps li { counter-increment: step; position: relative; padding: .9rem 1rem .9rem 3.4rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); max-width: none; }
 .steps li::before { content: counter(step); position: absolute; left: 1rem; top: .85rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--grad); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: .85rem; }
@@ -215,7 +209,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .cards:not(.two) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 1600px) { .cards:not(.two) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .sidebar, .group > summary::after, .sub > summary::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .sidebar, .group > summary::after { transition: none; } }
 @media print {
   .site-header, .sidebar, .toc, .toc-inline, .pager, .scrim, .skip { display: none !important; }
   .layout { display: block; } .content { padding: 0; } body { color: #000; background: #fff; } .hero { background: none; margin: 0; padding: 0; } .grad { color: #000; -webkit-text-fill-color: #000; background: none; }

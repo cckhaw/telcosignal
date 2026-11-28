@@ -14,11 +14,10 @@ const BANNER = "SANDBOX: synthetic data only. NOT approved for live data. No cer
 /** Navigation model. Header tabs (level 1) point at a section; the menu (level 2) is a set of titled groups, one of them nested (the signals);
  *  on-page headings (level 3) are generated per page. The signal links are filled in from the OpenAPI definition when the portal is built. */
 interface NavLink { label: string; file?: string; href?: string }
-type NavItem = NavLink | { label: string; items: NavLink[] };
-let signalLinks: { launch: NavLink[]; second: NavLink[] } = { launch: [], second: [] };
-const navGroups = (): Array<{ title: string; items: NavItem[] }> => [
+let signalLinks: NavLink[] = [];
+const navGroups = (): Array<{ title: string; items: NavLink[] }> => [
   { title: "Getting started", items: [{ label: "Introduction", file: "index.html" }, { label: "Authentication", file: "authentication.html" }, { label: "Sandbox and test data", file: "sandbox.html" }] },
-  { title: "Signals", items: [{ label: "Launch signals", items: signalLinks.launch }, { label: "Second-wave signals", items: signalLinks.second }] },
+  { title: "Signals", items: signalLinks },
   { title: "API", items: [{ label: "Errors and results", file: "errors.html" }, { label: "Rate limits", href: "/sandbox#limits-defaults-configurable-per-participant" }, { label: "Versioning and changelog", file: "versions.html" }] },
   { title: "API reference", items: [{ label: "Signals reference", file: "signals.html" }, { label: "OpenAPI definition", file: "openapi.yaml" }] },
   { title: "Support", items: [{ label: "Getting help", file: "support.html" }] },
@@ -55,7 +54,7 @@ const page = (file: string, title: string, body: string, o: PageOpts = {}) => {
   const prev = idx > 0 ? ORDER[idx - 1]! : undefined, next = idx >= 0 && idx < ORDER.length - 1 ? ORDER[idx + 1]! : undefined;
   const desc = o.lead ?? "Developer documentation for the Telco Signal API sandbox reference implementation.";
   const link = (l: NavLink) => `<li><a href="${l.href ?? href(l.file ?? "index.html")}"${l.file === file ? ' aria-current="page"' : ""}>${esc(l.label)}</a></li>`;
-  const nav = navGroups().map((g) => `<details class="group" open><summary>${esc(g.title)}</summary><ul>${g.items.map((it) => ("items" in it ? `<li><details class="sub" open><summary>${esc(it.label)}</summary><ul>${it.items.map(link).join("")}</ul></details></li>` : link(it))).join("")}</ul></details>`).join("");
+  const nav = navGroups().map((g) => `<details class="group" open><summary>${esc(g.title)}</summary><ul>${g.items.map(link).join("")}</ul></details>`).join("");
   const top = TABS.map((t) => `<a href="${href(t.to)}"${t === sec ? ' aria-current="true"' : ""}>${esc(t.title)}</a>`).join("");
   const crumbs = `<li><a href="/">Home</a></li>${sec && file !== "index.html" ? `<li>${esc(sec.title)}</li>` : ""}${file !== "index.html" ? `<li aria-current="page">${esc(title)}</li>` : ""}`;
   const hasToc = toc.length >= 2;
@@ -92,15 +91,11 @@ export function buildPortal(outDir: string, specYaml?: string): string[] {
   const files: Record<string, string> = {};
   const sigOps = Object.entries(spec.paths).filter(([p]) => p.startsWith("/v1/signals/")).map(([p, item]) => ({ path: p, op: item["post"]! }));
   const SIGNAL_NAME: Record<string, string> = { "sim-swap": "SIM swap", "device-swap": "Device swap", "call-forwarding": "Call forwarding", "kyc-match": "KYC match", "number-recycling": "Number recycling", "kyc-tenure": "KYC tenure", "device-location": "Device location", "device-roaming": "Device roaming" };
-  const LAUNCH = new Set(["sim-swap", "device-swap", "call-forwarding", "kyc-match"]);
   const keyOf = (path: string) => path.split("/")[3] ?? "";
   const anchorOf = (op: { summary: string }) => `/signals#${slug(op.summary)}`;
-  signalLinks = {
-    launch: sigOps.filter(({ path }) => LAUNCH.has(keyOf(path))).map(({ path, op }) => ({ label: SIGNAL_NAME[keyOf(path)] ?? op.summary, href: anchorOf(op) })),
-    second: sigOps.filter(({ path }) => !LAUNCH.has(keyOf(path))).map(({ path, op }) => ({ label: SIGNAL_NAME[keyOf(path)] ?? op.summary, href: anchorOf(op) })),
-  };
+  signalLinks = sigOps.map(({ path, op }) => ({ label: SIGNAL_NAME[keyOf(path)] ?? op.summary, href: anchorOf(op) }));
   const service = ({ path, op }: (typeof sigOps)[number]) => `<div class="service"><p class="card-title">${esc(SIGNAL_NAME[keyOf(path)] ?? op.summary)}</p><p>${esc(op.summary)}</p><p><code>${esc(path)}</code></p><ul class="links"><li><a href="${anchorOf(op)}">Reference</a></li><li><a href="/sandbox">Sandbox values</a></li></ul></div>`;
-  const cards = `<h3 class="group-label">Launch signals</h3><p class="group-note">The four signals agreed as the first release.</p><div class="cards">${sigOps.filter(({ path }) => LAUNCH.has(keyOf(path))).map(service).join("")}</div><h3 class="group-label">Second-wave signals</h3><p class="group-note">Added from the same open catalogue. Each needs its own consent and, for location, extra care: see the privacy note below.</p><div class="cards">${sigOps.filter(({ path }) => !LAUNCH.has(keyOf(path))).map(service).join("")}</div>`;
+  const cards = `<p>Eight signals, each answering one narrow question with a four-state result. Every request needs its own consent, and device location has extra limits (see Privacy below).</p><div class="cards">${sigOps.map(service).join("")}</div>`;
   const hero = `<section class="hero"><p class="eyebrow">Developer documentation</p><h1><span class="grad">Telco Signal API</span> developer documentation</h1><p class="lead">One API through which banks and other participants ask mobile-network questions for fraud prevention, answered by several telcos with different interfaces, with consent checked every time. Start with authentication, try the sandbox, then pick a signal.</p><p class="actions"><a class="btn primary" href="/authentication">Get started</a><a class="btn" href="/signals">API reference</a><a class="btn" href="/openapi.yaml">OpenAPI definition</a></p></section>`;
   files["index.html"] = page("index.html", "Telco Signal API", `<h2>Signals</h2>${cards}
     <h2>How a request works</h2><ol class="steps"><li>Connect with <b>mutual TLS</b> using your registered client certificate (TLS 1.3 preferred, 1.2 minimum).</li><li>Obtain a short-lived <b>access token</b> with <code>private_key_jwt</code>; it is bound to your certificate.</li><li>Register a <b>consent or lawful-basis reference</b> for the subject, purpose and signal.</li><li>Call a signal endpoint with a <b>signed request</b>, the purpose code and the consent reference.</li></ol>
@@ -130,7 +125,7 @@ export function buildPortal(outDir: string, specYaml?: string): string[] {
     <p>Every failure row above is answered with <b>UNAVAILABLE</b>, never FALSE.</p>
     <h2>Limits (defaults, configurable per participant)</h2>${tbl(["Limit", "Default"], [["Requests per client certificate", "100 per second"], ["Token endpoint", "10 per second"], ["Per signal per organisation", "600 per minute"], ["Same subject repeated", "20 per hour"], ["Request body", "4 KB"], ["Overall time budget", "2 seconds"]])}`, { lead: "Synthetic data only: reserved number ranges, mock telco behaviour and default limits." });
   files["versions.html"] = page("versions.html", "Versions and deprecation", `<p>The current API version is <b>v1</b>. Breaking changes are introduced as a new major version; a version is marked <b>deprecated</b> with a published sunset date before it is withdrawn. Version status is managed in the admin portal and shown in the dashboards.</p>${tbl(["Version", "Status"], [["v1", "current"]])}
-    <h2>CAMARA alignment</h2><p>The telco-facing interfaces follow pinned CAMARA releases (SimSwap r4.3, DeviceSwap r4.3, CallForwardingSignal r4.3, KnowYourCustomer r2.2 and, for the second-wave signals, NumberRecycling r3.3, Tenure r3.4, DeviceLocation r4.3 and DeviceStatus r2.2). The participant-facing API deliberately differs: four-state results, no 404 for unknown numbers, mandatory purpose and consent references, sender-constrained tokens.</p>`, { lead: "How the API is versioned and how it relates to the CAMARA definitions." });
+    <h2>CAMARA alignment</h2><p>The telco-facing interfaces follow pinned CAMARA releases (SimSwap r4.3, DeviceSwap r4.3, CallForwardingSignal r4.3, KnowYourCustomer r2.2 and, for number recycling, KYC tenure, device location and device roaming, NumberRecycling r3.3, Tenure r3.4, DeviceLocation r4.3 and DeviceStatus r2.2). The participant-facing API deliberately differs: four-state results, no 404 for unknown numbers, mandatory purpose and consent references, sender-constrained tokens.</p>`, { lead: "How the API is versioned and how it relates to the CAMARA definitions." });
   files["support.html"] = page("support.html", "Getting help", `<h2>Before you ask</h2><p>Most questions are answered by <a href="/errors">Errors and results</a> (what each code and result means and what to do), <a href="/sandbox">Sandbox and test data</a> (reserved numbers, mock behaviour, default limits) and <a href="/authentication">Authentication</a> (certificate, token and request signature).</p>
     <h2>What to include in a support request</h2><ul><li>The <code>correlationId</code> from the response (every response carries one).</li><li>The signal, the time of the request (with time zone) and your organisation and client identifier.</li><li>The HTTP status and the <code>code</code> or <code>result</code> you received.</li></ul>
     ${callout("danger", "What never to send", `<p>Never send real phone numbers, access tokens, private keys, certificates or the body of a request. The correlation id is enough for the operator to find the request without them. In the sandbox use only the reserved synthetic number ranges.</p>`)}

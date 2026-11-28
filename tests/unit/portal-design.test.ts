@@ -53,20 +53,20 @@ describe("portal structure and navigation", () => {
     const url = (f: string) => (f === "index.html" ? "/" : `/${f.replace(".html", "")}`);
     order.forEach((f, i) => { const t = html(f); if (i > 0) expect(t, f).toContain(`class="prev" href="${url(order[i - 1]!)}"`); if (i < order.length - 1) expect(t, f).toContain(`class="next" href="${url(order[i + 1]!)}"`); });
   });
-  it("the menu has titled groups with the signals nested under launch and second-wave, and every menu link to a page section resolves", () => {
+  it("the menu has titled groups with all eight signals listed flat under Signals, and every menu link to a page section resolves", () => {
     const side = (f: string) => (html(f).split("<main")[0] ?? "");
     for (const f of pages()) {
       const t = side(f);
       for (const g of ["Getting started", "Signals", "API", "API reference", "Support"]) expect(t, `${f} group ${g}`).toContain(`<summary>${g}</summary>`);
-      for (const sub of ["Launch signals", "Second-wave signals"]) expect(t, `${f} ${sub}`).toContain(`<details class="sub" open><summary>${sub}</summary>`);
+      expect(t, `${f} flat menu`).not.toContain('class="sub"');
     }
     const idsOf = (page: string) => new Set([...html(page).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!));
     for (const m of side("index.html").matchAll(/href="\/([a-z]*)#([^"]+)"/g)) expect(idsOf(m[1] ? `${m[1]}.html` : "index.html"), `/${m[1]}#${m[2]}`).toContain(m[2]);
     expect([...side("index.html").matchAll(/href="\/signals#/g)].length).toBe(8);
   });
-  it("the home page leads with a gradient title and signal cards grouped as launch and second-wave", () => {
+  it("the home page leads with a gradient title and one flat list of signal cards", () => {
     const home = html("index.html");
-    expect(home).toContain('class="hero"'); expect(home).toContain('class="grad"'); expect(home).toContain("Launch signals"); expect(home).toContain("Second-wave signals");
+    expect(home).toContain('class="hero"'); expect(home).toContain('class="grad"'); expect(home).not.toMatch(/Launch signals|Second-wave/i);
     expect((home.match(/class="service"/g) ?? []).length).toBe(8);
   });
   it("tables carry column names on every cell (the phone layout stacks them) and scope on headers; wide tables and code scroll instead of overflowing", () => {
