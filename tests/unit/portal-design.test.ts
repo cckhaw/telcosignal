@@ -23,9 +23,9 @@ describe("portal structure and navigation", () => {
   it("three navigation layers: header sections, a grouped sidebar with every page, breadcrumbs and an on-page list", () => {
     for (const f of pages()) {
       const t = html(f);
-      for (const s of ["Get started", "API reference", "Resources"]) expect(t, `${f} header ${s}`).toMatch(new RegExp(`<nav class="topnav"[\\s\\S]*>${s}</a>`));
-      for (const p of ['href="/authentication"', 'href="/sandbox"', 'href="/signals"', 'href="/errors"', 'href="/versions"', 'href="/openapi.yaml"']) expect(t.split('<main')[0] ?? "", `${f} sidebar ${p}`).toContain(p);
-      expect(t, f).toContain('aria-label="Breadcrumb"');
+      for (const s of ["Documentation", "API reference", "Support"]) expect(t, `${f} header ${s}`).toMatch(new RegExp(`<nav class="topnav"[\\s\\S]*>${s}</a>`));
+      for (const p of ['href="/authentication"', 'href="/sandbox"', 'href="/signals"', 'href="/errors"', 'href="/versions"', 'href="/support"', 'href="/openapi.yaml"']) expect(t.split('<main')[0] ?? "", `${f} sidebar ${p}`).toContain(p);
+      if (f !== "index.html") expect(t, f).toContain('aria-label="Breadcrumb"');      // the home page is the root: its hero starts the page
       if (f !== "404.html") expect((t.split('<main')[0] ?? "").match(/aria-current="page"/g)?.length, `${f} exactly one current page in the sidebar`).toBe(1);
     }
     expect(html("signals.html")).toContain('class="toc"'); expect(html("signals.html")).toContain('class="toc-inline"');
@@ -47,11 +47,27 @@ describe("portal structure and navigation", () => {
   });
   it("home page cards link to anchors that exist on the signals page, and previous/next links walk every page in order", () => {
     const sig = html("signals.html"); const home = html("index.html");
-    const targets = [...home.matchAll(/href="\/signals#([^"]+)"/g)].map((m) => m[1]!); expect(targets.length).toBe(8);
+    const targets = [...(home.split("<main")[1] ?? "").matchAll(/href="\/signals#([^"]+)"/g)].map((m) => m[1]!); expect(targets.length).toBe(8);
     for (const id of targets) expect(sig).toContain(`id="${id}"`);
-    const order = ["index.html", "authentication.html", "sandbox.html", "signals.html", "errors.html", "versions.html"];
+    const order = ["index.html", "authentication.html", "sandbox.html", "signals.html", "errors.html", "versions.html", "support.html"];
     const url = (f: string) => (f === "index.html" ? "/" : `/${f.replace(".html", "")}`);
     order.forEach((f, i) => { const t = html(f); if (i > 0) expect(t, f).toContain(`class="prev" href="${url(order[i - 1]!)}"`); if (i < order.length - 1) expect(t, f).toContain(`class="next" href="${url(order[i + 1]!)}"`); });
+  });
+  it("the menu has titled groups with the signals nested under launch and second-wave, and every menu link to a page section resolves", () => {
+    const side = (f: string) => (html(f).split("<main")[0] ?? "");
+    for (const f of pages()) {
+      const t = side(f);
+      for (const g of ["Getting started", "Signals", "API", "API reference", "Support"]) expect(t, `${f} group ${g}`).toContain(`<summary>${g}</summary>`);
+      for (const sub of ["Launch signals", "Second-wave signals"]) expect(t, `${f} ${sub}`).toContain(`<details class="sub" open><summary>${sub}</summary>`);
+    }
+    const idsOf = (page: string) => new Set([...html(page).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!));
+    for (const m of side("index.html").matchAll(/href="\/([a-z]*)#([^"]+)"/g)) expect(idsOf(m[1] ? `${m[1]}.html` : "index.html"), `/${m[1]}#${m[2]}`).toContain(m[2]);
+    expect([...side("index.html").matchAll(/href="\/signals#/g)].length).toBe(8);
+  });
+  it("the home page leads with a gradient title and signal cards grouped as launch and second-wave", () => {
+    const home = html("index.html");
+    expect(home).toContain('class="hero"'); expect(home).toContain('class="grad"'); expect(home).toContain("Launch signals"); expect(home).toContain("Second-wave signals");
+    expect((home.match(/class="service"/g) ?? []).length).toBe(8);
   });
   it("tables carry column names on every cell (the phone layout stacks them) and scope on headers; wide tables and code scroll instead of overflowing", () => {
     for (const f of pages()) for (const tb of html(f).match(/<table>[\s\S]*?<\/table>/g) ?? []) {
