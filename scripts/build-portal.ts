@@ -7,6 +7,8 @@ import { join } from "node:path";
 import { parse } from "yaml";
 import { CATALOGUE, RESULT_CATALOGUE } from "../src/common/errors.js";
 import { esc } from "../src/admin/ui.js";
+import { callout, code, method, plain, slug, tbl, type Cell } from "./portal-kit.js";
+import { openApiActions, openApiBody } from "./openapi-view.js";
 import { buildOpenApi } from "./gen-openapi.js";
 import { stringify } from "yaml";
 
@@ -19,21 +21,18 @@ const navGroups = (): Array<{ title: string; items: NavLink[] }> => [
   { title: "Getting started", items: [{ label: "Introduction", file: "index.html" }, { label: "Authentication", file: "authentication.html" }, { label: "Sandbox and test data", file: "sandbox.html" }] },
   { title: "Signals", items: signalLinks },
   { title: "API", items: [{ label: "Errors and results", file: "errors.html" }, { label: "Rate limits", href: "/sandbox#limits-defaults-configurable-per-participant" }, { label: "Versioning and changelog", file: "versions.html" }] },
-  { title: "API reference", items: [{ label: "Signals reference", file: "signals.html" }, { label: "OpenAPI definition", file: "openapi.yaml" }] },
+  { title: "API reference", items: [{ label: "Signals reference", file: "signals.html" }, { label: "OpenAPI definition", file: "openapi.html" }] },
   { title: "Support", items: [{ label: "Getting help", file: "support.html" }] },
 ];
 const TABS: Array<{ title: string; to: string; files: string[] }> = [
   { title: "Documentation", to: "index.html", files: ["index.html", "authentication.html", "sandbox.html", "errors.html", "versions.html"] },
-  { title: "API reference", to: "signals.html", files: ["signals.html", "openapi.yaml"] },
+  { title: "API reference", to: "signals.html", files: ["signals.html", "openapi.html"] },
   { title: "Support", to: "support.html", files: ["support.html"] },
 ];
-const ORDER = ["index.html", "authentication.html", "sandbox.html", "signals.html", "errors.html", "versions.html", "support.html"];
-const LABEL: Record<string, string> = { "index.html": "Introduction", "authentication.html": "Authentication", "sandbox.html": "Sandbox and test data", "signals.html": "Signals reference", "errors.html": "Errors and results", "versions.html": "Versioning and changelog", "support.html": "Getting help" };
+const ORDER = ["index.html", "authentication.html", "sandbox.html", "signals.html", "openapi.html", "errors.html", "versions.html", "support.html"];
+const LABEL: Record<string, string> = { "index.html": "Introduction", "authentication.html": "Authentication", "sandbox.html": "Sandbox and test data", "signals.html": "Signals reference", "openapi.html": "OpenAPI definition", "errors.html": "Errors and results", "versions.html": "Versioning and changelog", "support.html": "Getting help" };
 const href = (f: string) => (f === "index.html" ? "/" : `/${f.endsWith(".html") ? f.slice(0, -5) : f}`);
 const sectionOf = (f: string) => TABS.find((t) => t.files.includes(f));
-/** Visible text of an HTML fragment: everything outside <...> (a character scan, not a regex, so nothing half-stripped can survive). */
-const plain = (html: string): string => { let out = "", inTag = false; for (const ch of html) { if (ch === "<") inTag = true; else if (ch === ">") inTag = false; else if (!inTag) out += ch; } return out; };
-const slug = (t: string) => plain(t).replace(/&[a-z#0-9]+;/g, " ").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "section";
 
 /** Adds a stable id and a "link to this section" anchor to every h2/h3 and returns the table of contents. */
 function withAnchors(html: string): { html: string; toc: Array<{ level: number; id: string; text: string }> } {
@@ -78,14 +77,7 @@ ${html}
 <aside class="toc" aria-label="On this page">${hasToc ? `<p class="toc-title">On this page</p>${tocList(toc)}` : ""}</aside></div>
 <footer class="site-footer"><div class="footer-cols">${navGroups().filter((g) => g.title !== "Signals").map((g) => `<div><p>${esc(g.title)}</p><ul>${g.items.map((l) => `<li><a href="${l.href ?? href(l.file ?? "index.html")}">${esc(l.label)}</a></li>`).join("")}</ul></div>`).join("")}<div><p>Signals</p><ul>${signalLinks.map((l) => `<li><a href="${l.href ?? "/signals"}">${esc(l.label)}</a></li>`).join("")}</ul></div></div><p><strong>Sandbox reference implementation.</strong> ${esc(BANNER)}</p></footer></body></html>\n`;
 };
-const code = (s: string) => `<pre><code>${esc(s)}</code></pre>`;
-type Cell = string | { html: string };
-const cell = (c: Cell) => (typeof c === "string" ? esc(c) : c.html);
-/** A responsive table: scrolls sideways inside its wrapper on mid-size screens and becomes a stack of labelled cards on phones (each cell carries its column name). */
-const tbl = (head: string[], rows: Cell[][]) => `<div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr>${head.map((x) => `<th scope="col">${esc(x)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td data-label="${esc(head[i] ?? "")}">${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-const method = (m: string) => ({ html: `<span class="method ${esc(m.toLowerCase())}">${esc(m)}</span>` });
 const pill = (r: string) => ({ html: `<span class="pill r-${esc(r.toLowerCase().replace(/_/g, "-"))}">${esc(r)}</span>` });
-const callout = (kind: "info" | "warn" | "danger", title: string, body: string) => `<div class="callout ${kind}" role="note"><p class="callout-title">${esc(title)}</p>${body}</div>`;
 
 export function buildPortal(outDir: string, specYaml?: string): string[] {
   mkdirSync(outDir, { recursive: true });
@@ -99,7 +91,7 @@ export function buildPortal(outDir: string, specYaml?: string): string[] {
   const CHECK = `<span class="chip" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg></span>`;
   const service = ({ path, op }: (typeof sigOps)[number]) => `<div class="service"><div class="card-head">${CHECK}<p class="card-title">${esc(SIGNAL_NAME[keyOf(path)] ?? op.summary)}</p></div><p>${esc(op.summary)}</p><p><code>${esc(path)}</code></p><ul class="links"><li><a href="${anchorOf(op)}">Reference</a></li><li><a href="/sandbox">Sandbox values</a></li></ul></div>`;
   const cards = `<p>Eight signals, each answering one narrow question with a four-state result. Every request needs its own consent, and device location has extra limits (see Privacy below).</p><div class="cards">${sigOps.map(service).join("")}</div>`;
-  const hero = `<section class="hero"><h1>Telco Signal API</h1><div class="banner" aria-hidden="true"><div><span class="banner-title">One API for mobile-network fraud signals</span><span class="banner-sub">Sandbox developer documentation</span></div></div><p class="lead">One API through which banks and other participants ask mobile-network questions for fraud prevention, answered by several telcos with different interfaces, with consent checked every time. Start with authentication, try the sandbox, then pick a signal.</p><p class="actions"><a class="btn primary" href="/authentication">Get started</a><a class="btn" href="/signals">API reference</a><a class="btn" href="/openapi.yaml">OpenAPI definition</a></p></section>`;
+  const hero = `<section class="hero"><h1>Telco Signal API</h1><div class="banner" aria-hidden="true"><div><span class="banner-title">One API for mobile-network fraud signals</span><span class="banner-sub">Sandbox developer documentation</span></div></div><p class="lead">One API through which banks and other participants ask mobile-network questions for fraud prevention, answered by several telcos with different interfaces, with consent checked every time. Start with authentication, try the sandbox, then pick a signal.</p><p class="actions"><a class="btn primary" href="/authentication">Get started</a><a class="btn" href="/signals">API reference</a><a class="btn" href="/openapi">OpenAPI definition</a></p></section>`;
   files["index.html"] = page("index.html", "Telco Signal API", `<h2>Signals</h2>${cards}
     <h2>How a request works</h2><ol class="steps"><li>Connect with <b>mutual TLS</b> using your registered client certificate (TLS 1.3 preferred, 1.2 minimum).</li><li>Obtain a short-lived <b>access token</b> with <code>private_key_jwt</code>; it is bound to your certificate.</li><li>Register a <b>consent or lawful-basis reference</b> for the subject, purpose and signal.</li><li>Call a signal endpoint with a <b>signed request</b>, the purpose code and the consent reference.</li></ol>
     <h2>Signal safety</h2>${callout("warn", "Unknown is not safe", `<p>Answers are four-state. <b>FALSE</b> is only ever returned when the telco gave an explicit, valid negative. A timeout, an error, an invalid response, an unrouted number or an unsupported signal is returned as <b>UNAVAILABLE</b> or <b>NOT_SUPPORTED</b>, never as "no swap", "no forwarding" or "match". Treat these as unknown, not as safe. They are not charged.</p>`)}
@@ -118,7 +110,7 @@ export function buildPortal(outDir: string, specYaml?: string): string[] {
     const op = item["post"]!; const ref = op.requestBody?.content["application/json"]?.schema.$ref?.split("/").pop() ?? ""; const sch = spec.components.schemas[ref]!;
     return `<h3>${esc(op.summary)}</h3><p>${method("POST").html} <code>${esc(p)}</code></p><p>${esc(op.description ?? "")}</p>${tbl(["Field", "Required", "Rules"], Object.entries(sch.properties ?? {}).map(([k, v]) => [k, (sch.required ?? []).includes(k) ? "yes" : "no", v.enum ? `one of ${v.enum.join(", ")}` : v.pattern ? `pattern ${v.pattern}` : v.type ?? ""]))}<p>Unknown fields are rejected. Maximum body size 4 KB.</p>`;
   });
-  files["signals.html"] = page("signals.html", "Signals", `<p>All operations. The machine-readable definition is <a href="/openapi.yaml">openapi.yaml</a>.</p>${tbl(["Method", "Path", "Operation", "Summary"], ops)}${sigRows.join("")}
+  files["signals.html"] = page("signals.html", "Signals", `<p>All operations. The same operations are laid out in full on the <a href="/openapi">OpenAPI definition</a> page, and the machine-readable file can be downloaded as <a href="/openapi.yaml" download="openapi.yaml">openapi.yaml</a>.</p>${tbl(["Method", "Path", "Operation", "Summary"], ops)}${sigRows.join("")}
     <h2>Response</h2>${code(`{ "signal": "SIM_SWAP", "result": "TRUE | FALSE | UNAVAILABLE | NOT_SUPPORTED", "correlationId": "…" }`)}<p>Quote the <code>correlationId</code> when contacting support.</p>`, { lead: "Every operation, the fields each signal accepts and the response shape." });
   files["errors.html"] = page("errors.html", "Errors and results", `<h2>HTTP errors</h2>${tbl(["Code", "HTTP", "Meaning", "What to do"], CATALOGUE.map((e) => [{ html: `<code>${esc(e.code)}</code>` }, String(e.status), e.meaning, e.participantAction]))}
     <h2>Signal results</h2>${tbl(["Result", "Meaning", "What to do"], RESULT_CATALOGUE.map((r) => [pill(r.result), r.meaning, r.action]))}<p>Error responses never reveal internals and never disclose whether a number exists.</p>`, { lead: "What each error code and signal result means, and what to do about it." });
@@ -134,10 +126,12 @@ export function buildPortal(outDir: string, specYaml?: string): string[] {
     ${callout("danger", "What never to send", `<p>Never send real phone numbers, access tokens, private keys, certificates or the body of a request. The correlation id is enough for the operator to find the request without them. In the sandbox use only the reserved synthetic number ranges.</p>`)}
     <h2>Who to contact</h2><p>This is a sandbox with no live support desk. For a live service, the contact route, support hours and escalation path are set out in your participant agreement and given to you during onboarding. Until then, raise questions with your onboarding contact.</p>
     <h2>Reporting a security concern</h2><p>If you believe you have found a weakness in the platform, report it to your onboarding contact as soon as you can, privately, and do not test it against other participants' data or any live service.</p>`, { lead: "Where to look first, what to include in a request, and what never to send." });
+  const yamlText = specYaml ?? stringify(buildOpenApi(), { lineWidth: 0 });
+  files["openapi.html"] = page("openapi.html", "OpenAPI definition", `${openApiBody(spec, yamlText)}`, { lead: "A readable view of the API definition: every operation, its parameters, request body and responses. The full YAML is a download or can be opened in a code box at the bottom of the page.", hero: `<h1>OpenAPI definition</h1><p class="lead">A readable view of the API definition: every operation, its parameters, request body and responses. The full YAML is a download, or can be opened in a code box at the bottom of the page.</p>${openApiActions}` });
   files["404.html"] = page("404.html", "Page not found", `<p>The page you asked for does not exist. Use the menu, or start from the <a href="/">overview</a>.</p>`, { lead: "That page does not exist." });
   files["favicon.svg"] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0987f7"/><path d="M8.5 15.5a10.5 10.5 0 0 1 15 0M12 19a5.5 5.5 0 0 1 8 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="23.5" r="2" fill="#fff"/></svg>\n`;
   files["style.css"] = readFileSync("scripts/portal.css", "utf8");
-  files["openapi.yaml"] = specYaml ?? stringify(buildOpenApi(), { lineWidth: 0 });
+  files["openapi.yaml"] = yamlText;
   for (const [f, c] of Object.entries(files)) writeFileSync(join(outDir, f), c);
   return Object.keys(files);
 }

@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="description" content="A readable view of the API definition: every operation, its parameters, request body and responses. The full YAML is a download or can be opened in a code box at the bottom of the page."><title>OpenAPI definition - Telco Signal API developer portal (sandbox)</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>
+<body><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Show or hide the navigation menu">
+<a class="skip" href="#main">Skip to content</a>
+<div class="sandbox-bar" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg><span>SANDBOX: synthetic data only. NOT approved for live data. No certification or compliance is claimed.</span></div>
+<header class="site-header"><div class="bar"><label for="nav-toggle" class="menu-button"><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></label>
+<a class="brand" href="/"><span class="logo" aria-hidden="true"></span><span class="brand-name">Telco Signal API</span><span class="brand-sub">Docs</span></a>
+<nav class="topnav" aria-label="Sections"><a href="/">Documentation</a><a href="/signals" aria-current="true">API reference</a><a href="/support">Support</a></nav><a class="cta" href="/authentication">Get started</a></div></header>
+<div class="layout"><label for="nav-toggle" class="scrim" aria-hidden="true"></label>
+<aside class="sidebar" aria-label="Documentation menu"><nav aria-label="Documentation"><div class="group flat"><p class="group-label">Getting started</p><ul><li><a href="/">Introduction</a></li><li><a href="/authentication">Authentication</a></li><li><a href="/sandbox">Sandbox and test data</a></li></ul></div><details class="group"><summary>Signals</summary><ul><li><a href="/signals#has-the-sim-been-swapped-within-maxage-hours">SIM swap</a></li><li><a href="/signals#has-the-device-been-swapped-within-maxage-hours">Device swap</a></li><li><a href="/signals#is-unconditional-call-forwarding-active">Call forwarding</a></li><li><a href="/signals#do-the-supplied-identity-attributes-match-the-subscriber-record">KYC match</a></li><li><a href="/signals#has-the-number-changed-hands-since-specifieddate">Number recycling</a></li><li><a href="/signals#has-the-line-been-active-for-at-least-mintenuredays">KYC tenure</a></li><li><a href="/signals#is-the-device-inside-the-circle">Device location</a></li><li><a href="/signals#is-the-device-roaming-abroad-right-now">Device roaming</a></li></ul></details><details class="group"><summary>API</summary><ul><li><a href="/errors">Errors and results</a></li><li><a href="/sandbox#limits-defaults-configurable-per-participant">Rate limits</a></li><li><a href="/versions">Versioning and changelog</a></li></ul></details><details class="group" open><summary>API reference</summary><ul><li><a href="/signals">Signals reference</a></li><li><a href="/openapi" aria-current="page">OpenAPI definition</a></li></ul></details><details class="group"><summary>Support</summary><ul><li><a href="/support">Getting help</a></li></ul></details></nav></aside>
+<main id="main" class="content"><nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Docs</a></li><li>API reference</li><li aria-current="page">OpenAPI definition</li></ol></nav>
+<article><h1>OpenAPI definition</h1><p class="lead">A readable view of the API definition: every operation, its parameters, request body and responses. The full YAML is a download, or can be opened in a code box at the bottom of the page.</p><p class="actions"><a class="btn primary" href="/openapi.yaml" download="openapi.yaml">Download openapi.yaml</a><a class="btn" href="#full-definition">View the full YAML on this page</a></p>
+<details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#overview">Overview</a></li><li class="l3"><a href="#servers">Servers</a></li><li class="l2"><a href="#authentication">Authentication</a></li><li class="l2"><a href="#operations-at-a-glance">Operations at a glance</a></li><li class="l2"><a href="#token-and-keys">Token and keys</a></li><li class="l3"><a href="#post-oauth-token">POST /oauth/token</a></li><li class="l3"><a href="#get-well-known-jwks-json">GET /.well-known/jwks.json</a></li><li class="l2"><a href="#consent">Consent</a></li><li class="l3"><a href="#post-v1-consents">POST /v1/consents</a></li><li class="l3"><a href="#get-v1-consents-id">GET /v1/consents/{id}</a></li><li class="l3"><a href="#post-v1-consents-id-revoke">POST /v1/consents/{id}/revoke</a></li><li class="l2"><a href="#signals">Signals</a></li><li class="l3"><a href="#post-v1-signals-sim-swap-check">POST /v1/signals/sim-swap/check</a></li><li class="l3"><a href="#post-v1-signals-device-swap-check">POST /v1/signals/device-swap/check</a></li><li class="l3"><a href="#post-v1-signals-call-forwarding-check">POST /v1/signals/call-forwarding/check</a></li><li class="l3"><a href="#post-v1-signals-kyc-match-check">POST /v1/signals/kyc-match/check</a></li><li class="l3"><a href="#post-v1-signals-number-recycling-check">POST /v1/signals/number-recycling/check</a></li><li class="l3"><a href="#post-v1-signals-kyc-tenure-check">POST /v1/signals/kyc-tenure/check</a></li><li class="l3"><a href="#post-v1-signals-device-location-check">POST /v1/signals/device-location/check</a></li><li class="l3"><a href="#post-v1-signals-device-roaming-check">POST /v1/signals/device-roaming/check</a></li><li class="l2"><a href="#statements">Statements</a></li><li class="l3"><a href="#get-v1-statements">GET /v1/statements</a></li><li class="l3"><a href="#get-v1-statements-id">GET /v1/statements/{id}</a></li><li class="l2"><a href="#schemas">Schemas</a></li><li class="l3"><a href="#createconsentrequest">CreateConsentRequest</a></li><li class="l3"><a href="#simswapcheckrequest">SimSwapCheckRequest</a></li><li class="l3"><a href="#deviceswapcheckrequest">DeviceSwapCheckRequest</a></li><li class="l3"><a href="#callforwardingcheckrequest">CallForwardingCheckRequest</a></li><li class="l3"><a href="#kycmatchrequest">KycMatchRequest</a></li><li class="l3"><a href="#numberrecyclingrequest">NumberRecyclingRequest</a></li><li class="l3"><a href="#kyctenurerequest">KycTenureRequest</a></li><li class="l3"><a href="#devicelocationrequest">DeviceLocationRequest</a></li><li class="l3"><a href="#deviceroamingrequest">DeviceRoamingRequest</a></li><li class="l3"><a href="#signalresponse">SignalResponse</a></li><li class="l3"><a href="#problem">Problem</a></li><li class="l3"><a href="#tokenresponse">TokenResponse</a></li><li class="l3"><a href="#consentcreated">ConsentCreated</a></li><li class="l3"><a href="#consent-2">Consent</a></li><li class="l3"><a href="#statementsummary">StatementSummary</a></li></ul></details>
+<div class="callout info" role="note"><p class="callout-title">Sandbox definition</p><p>This definition describes the sandbox reference implementation. The server address is a placeholder: the participant mutual-TLS endpoint is not hosted on this site.</p></div><h2 id="overview">Overview<a class="anchor" href="#overview" aria-label="Link to this section">#</a></h2><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead><tbody><tr><td data-label="Property">Title</td><td data-label="Value">Telco Signal API (sandbox reference implementation)</td></tr><tr><td data-label="Property">API version</td><td data-label="Value">1.0.0</td></tr><tr><td data-label="Property">OpenAPI version</td><td data-label="Value">3.1.0</td></tr><tr><td data-label="Property">Operations</td><td data-label="Value">15 operations in 4 groups</td></tr><tr><td data-label="Property">Format</td><td data-label="Value">OpenAPI definition, YAML, 1112 lines (download or view below)</td></tr></tbody></table></div><p>SANDBOX: synthetic data only. NOT approved for live data. No certification or compliance is claimed.</p><p>One API for SIM swap, device swap, call forwarding, KYC match, number recycling, KYC tenure, device location and device roaming signals from several telcos. Deliberate deviations from the CAMARA definitions (docs/architecture.md section 11): four-state results instead of booleans, no 404 for unknown numbers, mandatory purposeCode + consentRef, sender-constrained tokens and signed requests.</p><h3 id="servers">Servers<a class="anchor" href="#servers" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">URL</th><th scope="col">Description</th></tr></thead><tbody><tr><td data-label="URL"><code>https://api.sandbox.invalid</code></td><td data-label="Description">Placeholder: the sandbox runs locally; participant mTLS cannot be terminated on the static developer-portal host</td></tr></tbody></table></div><h2 id="authentication">Authentication<a class="anchor" href="#authentication" aria-label="Link to this section">#</a></h2><p>Every request is authenticated more than one way. The schemes named in each operation below are:</p><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Scheme</th><th scope="col">Type</th><th scope="col">What it means</th></tr></thead><tbody><tr><td data-label="Scheme"><code>mutualTLS</code></td><td data-label="Type">mutualTLS</td><td data-label="What it means">TLS 1.3 preferred (1.2 minimum) with a client certificate registered for your client</td></tr><tr><td data-label="Scheme"><code>accessToken</code></td><td data-label="Type">http bearer</td><td data-label="What it means">Sender-constrained: the token is bound to your client certificate and is useless with any other</td></tr></tbody></table></div><p>Every state-changing request and every signal request also carries an <code>X-Request-Signature</code> header; the guide shows how to build one: <a href="/authentication">Authentication and request signing</a>.</p><h2 id="operations-at-a-glance">Operations at a glance<a class="anchor" href="#operations-at-a-glance" aria-label="Link to this section">#</a></h2><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Path</th><th scope="col">What it does</th></tr></thead><tbody><tr><td data-label="Method"><span class="method post">POST</span></td><td data-label="Path"><a href="#post-oauth-token"><code>/oauth/token</code></a></td><td data-label="What it does">Client-credentials token (private_key_jwt, mTLS-bound)</td></tr><tr><td data-label="Method"><span class="method get">GET</span></td><td data-label="Path"><a href="#get-well-known-jwks-json"><code>/.well-known/jwks.json</code></a></td><td data-label="What it does">Platform token-verification keys (public)</td></tr><tr><td data-label="Method"><span class="method post">POST</span></td><td data-label="Path"><a href="#post-v1-consents"><code>/v1/consents</code></a></td><td data-label="What it does">Register a consent / lawful-basis reference for a subject, purpose and signals</td></tr><tr><td data-label="Method"><span class="method get">GET</span></td><td data-label="Path"><a href="#get-v1-consents-id"><code>/v1/consents/{id}</code></a></td><td data-label="What it does">Read one of your consents</td></tr><tr><td data-label="Method"><span class="method post">POST</span></td><td data-label="Path"><a href="#post-v1-consents-id-revoke"><code>/v1/consents/{id}/revoke</code></a></td><td data-label="What it does">Revoke a consent</td></tr><tr><td data-label="Method"><span class="method post">POST</span></td><td data-label="Path"><a href="#post-v1-signals-sim-swap-check"><code>/v1/signals/sim-swap/check</code></a></td><td data-label="What it does">Has the SIM been swapped within maxAge hours?</td></tr><tr><td data-label="Method"><span class="method post">POST</span></td><td data-label="Path"><a href="#post-v1-signals-device-swap-check"><code>/v1/signals/device-swap/check</code></a></td><td data-label="What it does">Has the device been swapped within maxAge hours?</td></tr><tr><td data-label="Method"><span class="method post">POST</span></td><td data-label="Path"><a href="#post-v1-signals-call-forwarding-check"><code>/v1/signals/call-forwarding/check</code></a></td><td data-label="What it does">Is unconditional call forwarding active?</td></tr><tr><td data-label="Method"><span class="method post">POST</span></td><td data-label="Path"><a href="#post-v1-signals-kyc-match-check"><code>/v1/signals/kyc-match/check</code></a></td><td data-label="What it does">Do the supplied identity attributes match the subscriber record?</td></tr><tr><td data-label="Method"><span class="method post">POST</span></td><td data-label="Path"><a href="#post-v1-signals-number-recycling-check"><code>/v1/signals/number-recycling/check</code></a></td><td data-label="What it does">Has the number changed hands since specifiedDate?</td></tr><tr><td data-label="Method"><span class="method post">POST</span></td><td data-label="Path"><a href="#post-v1-signals-kyc-tenure-check"><code>/v1/signals/kyc-tenure/check</code></a></td><td data-label="What it does">Has the line been active for at least minTenureDays?</td></tr><tr><td data-label="Method"><span class="method post">POST</span></td><td data-label="Path"><a href="#post-v1-signals-device-location-check"><code>/v1/signals/device-location/check</code></a></td><td data-label="What it does">Is the device inside the circle?</td></tr><tr><td data-label="Method"><span class="method post">POST</span></td><td data-label="Path"><a href="#post-v1-signals-device-roaming-check"><code>/v1/signals/device-roaming/check</code></a></td><td data-label="What it does">Is the device roaming abroad right now?</td></tr><tr><td data-label="Method"><span class="method get">GET</span></td><td data-label="Path"><a href="#get-v1-statements"><code>/v1/statements</code></a></td><td data-label="What it does">Your settlement statements</td></tr><tr><td data-label="Method"><span class="method get">GET</span></td><td data-label="Path"><a href="#get-v1-statements-id"><code>/v1/statements/{id}</code></a></td><td data-label="What it does">One of your statements, with line items</td></tr></tbody></table></div><h2 id="token-and-keys">Token and keys<a class="anchor" href="#token-and-keys" aria-label="Link to this section">#</a></h2><p>Obtain a short-lived access token and read the platform&#39;s token-verification keys.</p><h3 id="post-oauth-token">POST /oauth/token<a class="anchor" href="#post-oauth-token" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method post">POST</span><code>/oauth/token</code><span>Operation <code>token</code></span><span>Requires <code>mutualTLS</code></span></p><p><b>Client-credentials token (private_key_jwt, mTLS-bound)</b></p><h4 class="sub-h">Request body</h4><p>Content type <code>application/x-www-form-urlencoded</code>, required.</p><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>grant_type</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of client_credentials</td></tr><tr><td data-label="Field"><code>client_id</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules"></td></tr><tr><td data-label="Field"><code>client_assertion_type</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of urn:ietf:params:oauth:client-assertion-type:jwt-bearer</td></tr><tr><td data-label="Field"><code>client_assertion</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">JWT signed with your registered private key; aud = this endpoint; lifetime at most 60 s; single use</td></tr><tr><td data-label="Field"><code>scope</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules"></td></tr></tbody></table></div><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>200</code></td><td data-label="Meaning">Access token bound to your client certificate (cnf.x5t#S256), lifetime at most 5 minutes</td><td data-label="Body"><code>application/json</code> <span class="muted">TokenResponse</span></td></tr><tr><td data-label="Status"><code>400</code></td><td data-label="Meaning">The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>401</code></td><td data-label="Meaning">The signed request is outside the time window or its identifier was already used.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>403</code></td><td data-label="Meaning">The caller is authenticated but not permitted: scope not granted, signal or purpose not entitled, or the participant is suspended.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>429</code></td><td data-label="Meaning">A rate limit or quota was exceeded.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>503</code></td><td data-label="Meaning">A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr></tbody></table></div><h3 id="get-well-known-jwks-json">GET /.well-known/jwks.json<a class="anchor" href="#get-well-known-jwks-json" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method get">GET</span><code>/.well-known/jwks.json</code><span>Operation <code>jwks</code></span><span>Requires <code>mutualTLS</code></span></p><p><b>Platform token-verification keys (public)</b></p><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>200</code></td><td data-label="Meaning">JWK Set</td><td data-label="Body"><code>application/json</code> <span class="muted">object</span></td></tr></tbody></table></div><h2 id="consent">Consent<a class="anchor" href="#consent" aria-label="Link to this section">#</a></h2><p>Register, read and revoke the consent or lawful-basis reference that every signal request must cite.</p><h3 id="post-v1-consents">POST /v1/consents<a class="anchor" href="#post-v1-consents" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method post">POST</span><code>/v1/consents</code><span>Operation <code>createConsent</code></span><span>Requires <code>mutualTLS</code> + <code>accessToken</code></span></p><p><b>Register a consent / lawful-basis reference for a subject, purpose and signals</b></p><h4 class="sub-h">Parameters</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Required</th><th scope="col">Description</th></tr></thead><tbody><tr><td data-label="Name"><code>X-Request-Signature</code></td><td data-label="In">header</td><td data-label="Required">yes</td><td data-label="Description">Compact JWS (ES256 or PS256, your registered key) over {htm, htu, dig (base64url SHA-256 of the body), iat (within 60 s), jti (single use, 16-64 chars)}</td></tr></tbody></table></div><h4 class="sub-h">Request body</h4><p>Content type <code>application/json</code>, required.</p><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>signals</code></td><td data-label="Type">array of enum</td><td data-label="Required">yes</td><td data-label="Rules">each one of SIM_SWAP, DEVICE_SWAP, CALL_FORWARDING, KYC_MATCH, NUMBER_RECYCLING, KYC_TENURE, DEVICE_LOCATION, DEVICE_ROAMING; 1 to 8 items; no duplicates</td></tr><tr><td data-label="Field"><code>expiresAt</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">length 0 to 40</td></tr></tbody></table></div><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>201</code></td><td data-label="Meaning">Created</td><td data-label="Body"><code>application/json</code> <span class="muted">ConsentCreated</span></td></tr><tr><td data-label="Status"><code>400</code></td><td data-label="Meaning">The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>401</code></td><td data-label="Meaning">The signed request is outside the time window or its identifier was already used.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>403</code></td><td data-label="Meaning">The caller is authenticated but not permitted: scope not granted, signal or purpose not entitled, or the participant is suspended.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>429</code></td><td data-label="Meaning">A rate limit or quota was exceeded.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr></tbody></table></div><h3 id="get-v1-consents-id">GET /v1/consents/{id}<a class="anchor" href="#get-v1-consents-id" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method get">GET</span><code>/v1/consents/{id}</code><span>Operation <code>getConsent</code></span><span>Requires <code>mutualTLS</code> + <code>accessToken</code></span></p><p><b>Read one of your consents</b></p><h4 class="sub-h">Parameters</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Required</th><th scope="col">Description</th></tr></thead><tbody><tr><td data-label="Name"><code>id</code></td><td data-label="In">path</td><td data-label="Required">yes</td><td data-label="Description"></td></tr></tbody></table></div><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>200</code></td><td data-label="Meaning">OK</td><td data-label="Body"><code>application/json</code> <span class="muted">Consent</span></td></tr><tr><td data-label="Status"><code>401</code></td><td data-label="Meaning">Token, client certificate binding, signature or client assertion could not be verified.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>403</code></td><td data-label="Meaning">The caller is authenticated but not permitted: scope not granted, signal or purpose not entitled, or the participant is suspended.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>404</code></td><td data-label="Meaning">No such resource for your organisation (the same answer is given for other organisations&#39; resources).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr></tbody></table></div><h3 id="post-v1-consents-id-revoke">POST /v1/consents/{id}/revoke<a class="anchor" href="#post-v1-consents-id-revoke" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method post">POST</span><code>/v1/consents/{id}/revoke</code><span>Operation <code>revokeConsent</code></span><span>Requires <code>mutualTLS</code> + <code>accessToken</code></span></p><p><b>Revoke a consent</b></p><h4 class="sub-h">Parameters</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Required</th><th scope="col">Description</th></tr></thead><tbody><tr><td data-label="Name"><code>id</code></td><td data-label="In">path</td><td data-label="Required">yes</td><td data-label="Description"></td></tr><tr><td data-label="Name"><code>X-Request-Signature</code></td><td data-label="In">header</td><td data-label="Required">yes</td><td data-label="Description">Compact JWS (ES256 or PS256, your registered key) over {htm, htu, dig (base64url SHA-256 of the body), iat (within 60 s), jti (single use, 16-64 chars)}</td></tr></tbody></table></div><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>200</code></td><td data-label="Meaning">Revoked</td><td data-label="Body">none</td></tr><tr><td data-label="Status"><code>401</code></td><td data-label="Meaning">The signed request is outside the time window or its identifier was already used.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>403</code></td><td data-label="Meaning">The caller is authenticated but not permitted: scope not granted, signal or purpose not entitled, or the participant is suspended.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>404</code></td><td data-label="Meaning">No such resource for your organisation (the same answer is given for other organisations&#39; resources).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr></tbody></table></div><h2 id="signals">Signals<a class="anchor" href="#signals" aria-label="Link to this section">#</a></h2><p>Ask a narrow question about a number. Answers are four-state: TRUE, FALSE, UNAVAILABLE or NOT_SUPPORTED.</p><h3 id="post-v1-signals-sim-swap-check">POST /v1/signals/sim-swap/check<a class="anchor" href="#post-v1-signals-sim-swap-check" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method post">POST</span><code>/v1/signals/sim-swap/check</code><span>Operation <code>checkSimSwap</code></span><span>Requires <code>mutualTLS</code> + <code>accessToken</code></span></p><p><b>Has the SIM been swapped within maxAge hours?</b></p><p>Requires scope <code>sim-swap:check</code>. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. Telco A speaks CAMARA SimSwap r4.3 <code>check</code>.</p><h4 class="sub-h">Parameters</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Required</th><th scope="col">Description</th></tr></thead><tbody><tr><td data-label="Name"><code>X-Request-Signature</code></td><td data-label="In">header</td><td data-label="Required">yes</td><td data-label="Description">Compact JWS (ES256 or PS256, your registered key) over {htm, htu, dig (base64url SHA-256 of the body), iat (within 60 s), jti (single use, 16-64 chars)}</td></tr></tbody></table></div><h4 class="sub-h">Request body</h4><p>Content type <code>application/json</code>, required.</p><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>maxAge</code></td><td data-label="Type">integer</td><td data-label="Required">no</td><td data-label="Rules">1 to 2400</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr></tbody></table></div><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>200</code></td><td data-label="Meaning">Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)</td><td data-label="Body"><code>application/json</code> <span class="muted">SignalResponse</span></td></tr><tr><td data-label="Status"><code>400</code></td><td data-label="Meaning">The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>401</code></td><td data-label="Meaning">Token, client certificate binding, signature or client assertion could not be verified.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>403</code></td><td data-label="Meaning">No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>429</code></td><td data-label="Meaning">A rate limit or quota was exceeded.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>500</code></td><td data-label="Meaning">An unexpected platform error. Details are never returned to the caller.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>503</code></td><td data-label="Meaning">A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr></tbody></table></div><h3 id="post-v1-signals-device-swap-check">POST /v1/signals/device-swap/check<a class="anchor" href="#post-v1-signals-device-swap-check" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method post">POST</span><code>/v1/signals/device-swap/check</code><span>Operation <code>checkDeviceSwap</code></span><span>Requires <code>mutualTLS</code> + <code>accessToken</code></span></p><p><b>Has the device been swapped within maxAge hours?</b></p><p>Requires scope <code>device-swap:check</code>. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. Telco A speaks CAMARA DeviceSwap r4.3 <code>check</code>.</p><h4 class="sub-h">Parameters</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Required</th><th scope="col">Description</th></tr></thead><tbody><tr><td data-label="Name"><code>X-Request-Signature</code></td><td data-label="In">header</td><td data-label="Required">yes</td><td data-label="Description">Compact JWS (ES256 or PS256, your registered key) over {htm, htu, dig (base64url SHA-256 of the body), iat (within 60 s), jti (single use, 16-64 chars)}</td></tr></tbody></table></div><h4 class="sub-h">Request body</h4><p>Content type <code>application/json</code>, required.</p><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>maxAge</code></td><td data-label="Type">integer</td><td data-label="Required">no</td><td data-label="Rules">1 to 2400</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr></tbody></table></div><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>200</code></td><td data-label="Meaning">Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)</td><td data-label="Body"><code>application/json</code> <span class="muted">SignalResponse</span></td></tr><tr><td data-label="Status"><code>400</code></td><td data-label="Meaning">The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>401</code></td><td data-label="Meaning">Token, client certificate binding, signature or client assertion could not be verified.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>403</code></td><td data-label="Meaning">No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>429</code></td><td data-label="Meaning">A rate limit or quota was exceeded.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>500</code></td><td data-label="Meaning">An unexpected platform error. Details are never returned to the caller.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>503</code></td><td data-label="Meaning">A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr></tbody></table></div><h3 id="post-v1-signals-call-forwarding-check">POST /v1/signals/call-forwarding/check<a class="anchor" href="#post-v1-signals-call-forwarding-check" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method post">POST</span><code>/v1/signals/call-forwarding/check</code><span>Operation <code>checkCallForwarding</code></span><span>Requires <code>mutualTLS</code> + <code>accessToken</code></span></p><p><b>Is unconditional call forwarding active?</b></p><p>Requires scope <code>call-forwarding:check</code>. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. Telco A speaks CAMARA CallForwardingSignal r4.3.</p><h4 class="sub-h">Parameters</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Required</th><th scope="col">Description</th></tr></thead><tbody><tr><td data-label="Name"><code>X-Request-Signature</code></td><td data-label="In">header</td><td data-label="Required">yes</td><td data-label="Description">Compact JWS (ES256 or PS256, your registered key) over {htm, htu, dig (base64url SHA-256 of the body), iat (within 60 s), jti (single use, 16-64 chars)}</td></tr></tbody></table></div><h4 class="sub-h">Request body</h4><p>Content type <code>application/json</code>, required.</p><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr></tbody></table></div><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>200</code></td><td data-label="Meaning">Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)</td><td data-label="Body"><code>application/json</code> <span class="muted">SignalResponse</span></td></tr><tr><td data-label="Status"><code>400</code></td><td data-label="Meaning">The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>401</code></td><td data-label="Meaning">Token, client certificate binding, signature or client assertion could not be verified.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>403</code></td><td data-label="Meaning">No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>429</code></td><td data-label="Meaning">A rate limit or quota was exceeded.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>500</code></td><td data-label="Meaning">An unexpected platform error. Details are never returned to the caller.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>503</code></td><td data-label="Meaning">A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr></tbody></table></div><h3 id="post-v1-signals-kyc-match-check">POST /v1/signals/kyc-match/check<a class="anchor" href="#post-v1-signals-kyc-match-check" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method post">POST</span><code>/v1/signals/kyc-match/check</code><span>Operation <code>checkKycMatch</code></span><span>Requires <code>mutualTLS</code> + <code>accessToken</code></span></p><p><b>Do the supplied identity attributes match the subscriber record?</b></p><p>Requires scope <code>kyc-match:check</code>. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. KYC inputs are processed in memory only and are never stored or logged. Telco A speaks CAMARA KYC Match r2.2.</p><h4 class="sub-h">Parameters</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Required</th><th scope="col">Description</th></tr></thead><tbody><tr><td data-label="Name"><code>X-Request-Signature</code></td><td data-label="In">header</td><td data-label="Required">yes</td><td data-label="Description">Compact JWS (ES256 or PS256, your registered key) over {htm, htu, dig (base64url SHA-256 of the body), iat (within 60 s), jti (single use, 16-64 chars)}</td></tr></tbody></table></div><h4 class="sub-h">Request body</h4><p>Content type <code>application/json</code>, required.</p><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr><tr><td data-label="Field"><code>idDocument</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>name</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>givenName</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>familyName</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>address</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>birthdate</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>email</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>postalCode</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>country</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr></tbody></table></div><p>At least one of these must be present: <code>idDocument</code>, <code>name</code>, <code>givenName</code>, <code>familyName</code>, <code>address</code>, <code>birthdate</code>, <code>email</code>, <code>postalCode</code>, <code>country</code>.</p><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>200</code></td><td data-label="Meaning">Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)</td><td data-label="Body"><code>application/json</code> <span class="muted">SignalResponse</span></td></tr><tr><td data-label="Status"><code>400</code></td><td data-label="Meaning">The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>401</code></td><td data-label="Meaning">Token, client certificate binding, signature or client assertion could not be verified.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>403</code></td><td data-label="Meaning">No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>429</code></td><td data-label="Meaning">A rate limit or quota was exceeded.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>500</code></td><td data-label="Meaning">An unexpected platform error. Details are never returned to the caller.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>503</code></td><td data-label="Meaning">A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr></tbody></table></div><h3 id="post-v1-signals-number-recycling-check">POST /v1/signals/number-recycling/check<a class="anchor" href="#post-v1-signals-number-recycling-check" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method post">POST</span><code>/v1/signals/number-recycling/check</code><span>Operation <code>checkNumberRecycling</code></span><span>Requires <code>mutualTLS</code> + <code>accessToken</code></span></p><p><b>Has the number changed hands since specifiedDate?</b></p><p>Requires scope <code>number-recycling:check</code>. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. TRUE means the number was recycled (reassigned to a different subscriber) since the date. Telco A speaks CAMARA NumberRecycling r3.3 <code>check</code>.</p><h4 class="sub-h">Parameters</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Required</th><th scope="col">Description</th></tr></thead><tbody><tr><td data-label="Name"><code>X-Request-Signature</code></td><td data-label="In">header</td><td data-label="Required">yes</td><td data-label="Description">Compact JWS (ES256 or PS256, your registered key) over {htm, htu, dig (base64url SHA-256 of the body), iat (within 60 s), jti (single use, 16-64 chars)}</td></tr></tbody></table></div><h4 class="sub-h">Request body</h4><p>Content type <code>application/json</code>, required.</p><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr><tr><td data-label="Field"><code>specifiedDate</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}$; length 0 to 10</td></tr></tbody></table></div><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>200</code></td><td data-label="Meaning">Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)</td><td data-label="Body"><code>application/json</code> <span class="muted">SignalResponse</span></td></tr><tr><td data-label="Status"><code>400</code></td><td data-label="Meaning">The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>401</code></td><td data-label="Meaning">Token, client certificate binding, signature or client assertion could not be verified.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>403</code></td><td data-label="Meaning">No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>429</code></td><td data-label="Meaning">A rate limit or quota was exceeded.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>500</code></td><td data-label="Meaning">An unexpected platform error. Details are never returned to the caller.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>503</code></td><td data-label="Meaning">A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr></tbody></table></div><h3 id="post-v1-signals-kyc-tenure-check">POST /v1/signals/kyc-tenure/check<a class="anchor" href="#post-v1-signals-kyc-tenure-check" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method post">POST</span><code>/v1/signals/kyc-tenure/check</code><span>Operation <code>checkKycTenure</code></span><span>Requires <code>mutualTLS</code> + <code>accessToken</code></span></p><p><b>Has the line been active for at least minTenureDays?</b></p><p>Requires scope <code>kyc-tenure:check</code>. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. TRUE means continuous tenure of at least that many days. The platform converts the days to the date CAMARA expects. Telco A speaks CAMARA KYC Tenure r3.4 <code>check-tenure</code>.</p><h4 class="sub-h">Parameters</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Required</th><th scope="col">Description</th></tr></thead><tbody><tr><td data-label="Name"><code>X-Request-Signature</code></td><td data-label="In">header</td><td data-label="Required">yes</td><td data-label="Description">Compact JWS (ES256 or PS256, your registered key) over {htm, htu, dig (base64url SHA-256 of the body), iat (within 60 s), jti (single use, 16-64 chars)}</td></tr></tbody></table></div><h4 class="sub-h">Request body</h4><p>Content type <code>application/json</code>, required.</p><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr><tr><td data-label="Field"><code>minTenureDays</code></td><td data-label="Type">integer</td><td data-label="Required">yes</td><td data-label="Rules">1 to 3650</td></tr></tbody></table></div><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>200</code></td><td data-label="Meaning">Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)</td><td data-label="Body"><code>application/json</code> <span class="muted">SignalResponse</span></td></tr><tr><td data-label="Status"><code>400</code></td><td data-label="Meaning">The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>401</code></td><td data-label="Meaning">Token, client certificate binding, signature or client assertion could not be verified.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>403</code></td><td data-label="Meaning">No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>429</code></td><td data-label="Meaning">A rate limit or quota was exceeded.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>500</code></td><td data-label="Meaning">An unexpected platform error. Details are never returned to the caller.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>503</code></td><td data-label="Meaning">A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr></tbody></table></div><h3 id="post-v1-signals-device-location-check">POST /v1/signals/device-location/check<a class="anchor" href="#post-v1-signals-device-location-check" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method post">POST</span><code>/v1/signals/device-location/check</code><span>Operation <code>checkDeviceLocation</code></span><span>Requires <code>mutualTLS</code> + <code>accessToken</code></span></p><p><b>Is the device inside the circle?</b></p><p>Requires scope <code>device-location:check</code>. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. SENSITIVE: needs explicit per-subject consent, a radius of at least 2000 m, and is limited to a few checks per subject per hour. The circle is processed in memory and never stored or logged. TRUE is inside, FALSE is outside; a partial overlap is UNAVAILABLE. Telco A speaks CAMARA LocationVerification r4.3 <code>verify</code>.</p><h4 class="sub-h">Parameters</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Required</th><th scope="col">Description</th></tr></thead><tbody><tr><td data-label="Name"><code>X-Request-Signature</code></td><td data-label="In">header</td><td data-label="Required">yes</td><td data-label="Description">Compact JWS (ES256 or PS256, your registered key) over {htm, htu, dig (base64url SHA-256 of the body), iat (within 60 s), jti (single use, 16-64 chars)}</td></tr></tbody></table></div><h4 class="sub-h">Request body</h4><p>Content type <code>application/json</code>, required.</p><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr><tr><td data-label="Field"><code>latitude</code></td><td data-label="Type">number</td><td data-label="Required">yes</td><td data-label="Rules">-90 to 90</td></tr><tr><td data-label="Field"><code>longitude</code></td><td data-label="Type">number</td><td data-label="Required">yes</td><td data-label="Rules">-180 to 180</td></tr><tr><td data-label="Field"><code>radiusMeters</code></td><td data-label="Type">number</td><td data-label="Required">yes</td><td data-label="Rules">2000 to 200000</td></tr><tr><td data-label="Field"><code>maxAgeSeconds</code></td><td data-label="Type">integer</td><td data-label="Required">no</td><td data-label="Rules">60 to 3600</td></tr></tbody></table></div><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>200</code></td><td data-label="Meaning">Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)</td><td data-label="Body"><code>application/json</code> <span class="muted">SignalResponse</span></td></tr><tr><td data-label="Status"><code>400</code></td><td data-label="Meaning">The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>401</code></td><td data-label="Meaning">Token, client certificate binding, signature or client assertion could not be verified.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>403</code></td><td data-label="Meaning">No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>429</code></td><td data-label="Meaning">A rate limit or quota was exceeded.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>500</code></td><td data-label="Meaning">An unexpected platform error. Details are never returned to the caller.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>503</code></td><td data-label="Meaning">A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr></tbody></table></div><h3 id="post-v1-signals-device-roaming-check">POST /v1/signals/device-roaming/check<a class="anchor" href="#post-v1-signals-device-roaming-check" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method post">POST</span><code>/v1/signals/device-roaming/check</code><span>Operation <code>checkDeviceRoaming</code></span><span>Requires <code>mutualTLS</code> + <code>accessToken</code></span></p><p><b>Is the device roaming abroad right now?</b></p><p>Requires scope <code>device-roaming:check</code>. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. TRUE means roaming. The country is deliberately not returned. Telco A speaks CAMARA DeviceRoamingStatus r2.2 <code>retrieve</code>.</p><h4 class="sub-h">Parameters</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Required</th><th scope="col">Description</th></tr></thead><tbody><tr><td data-label="Name"><code>X-Request-Signature</code></td><td data-label="In">header</td><td data-label="Required">yes</td><td data-label="Description">Compact JWS (ES256 or PS256, your registered key) over {htm, htu, dig (base64url SHA-256 of the body), iat (within 60 s), jti (single use, 16-64 chars)}</td></tr></tbody></table></div><h4 class="sub-h">Request body</h4><p>Content type <code>application/json</code>, required.</p><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr></tbody></table></div><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>200</code></td><td data-label="Meaning">Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)</td><td data-label="Body"><code>application/json</code> <span class="muted">SignalResponse</span></td></tr><tr><td data-label="Status"><code>400</code></td><td data-label="Meaning">The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>401</code></td><td data-label="Meaning">Token, client certificate binding, signature or client assertion could not be verified.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>403</code></td><td data-label="Meaning">No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>429</code></td><td data-label="Meaning">A rate limit or quota was exceeded.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>500</code></td><td data-label="Meaning">An unexpected platform error. Details are never returned to the caller.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>503</code></td><td data-label="Meaning">A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr></tbody></table></div><h2 id="statements">Statements<a class="anchor" href="#statements" aria-label="Link to this section">#</a></h2><p>Your settlement statements: usage and totals per period.</p><h3 id="get-v1-statements">GET /v1/statements<a class="anchor" href="#get-v1-statements" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method get">GET</span><code>/v1/statements</code><span>Operation <code>listStatements</code></span><span>Requires <code>mutualTLS</code> + <code>accessToken</code></span></p><p><b>Your settlement statements</b></p><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>200</code></td><td data-label="Meaning">OK</td><td data-label="Body"><code>application/json</code> <span class="muted">object</span></td></tr><tr><td data-label="Status"><code>401</code></td><td data-label="Meaning">Token, client certificate binding, signature or client assertion could not be verified.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>403</code></td><td data-label="Meaning">The caller is authenticated but not permitted: scope not granted, signal or purpose not entitled, or the participant is suspended.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr></tbody></table></div><h3 id="get-v1-statements-id">GET /v1/statements/{id}<a class="anchor" href="#get-v1-statements-id" aria-label="Link to this section">#</a></h3><p class="op-meta"><span class="method get">GET</span><code>/v1/statements/{id}</code><span>Operation <code>getStatement</code></span><span>Requires <code>mutualTLS</code> + <code>accessToken</code></span></p><p><b>One of your statements, with line items</b></p><h4 class="sub-h">Parameters</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Required</th><th scope="col">Description</th></tr></thead><tbody><tr><td data-label="Name"><code>id</code></td><td data-label="In">path</td><td data-label="Required">yes</td><td data-label="Description"></td></tr></tbody></table></div><h4 class="sub-h">Responses</h4><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Body</th></tr></thead><tbody><tr><td data-label="Status"><code>200</code></td><td data-label="Meaning">OK</td><td data-label="Body">none</td></tr><tr><td data-label="Status"><code>401</code></td><td data-label="Meaning">Token, client certificate binding, signature or client assertion could not be verified.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>403</code></td><td data-label="Meaning">The caller is authenticated but not permitted: scope not granted, signal or purpose not entitled, or the participant is suspended.</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr><tr><td data-label="Status"><code>404</code></td><td data-label="Meaning">No such resource for your organisation (the same answer is given for other organisations&#39; resources).</td><td data-label="Body"><code>application/problem+json</code> <span class="muted">Problem</span></td></tr></tbody></table></div><h2 id="schemas">Schemas<a class="anchor" href="#schemas" aria-label="Link to this section">#</a></h2><p>The shared data shapes the operations above refer to.</p><h3 id="createconsentrequest">CreateConsentRequest<a class="anchor" href="#createconsentrequest" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>signals</code></td><td data-label="Type">array of enum</td><td data-label="Required">yes</td><td data-label="Rules">each one of SIM_SWAP, DEVICE_SWAP, CALL_FORWARDING, KYC_MATCH, NUMBER_RECYCLING, KYC_TENURE, DEVICE_LOCATION, DEVICE_ROAMING; 1 to 8 items; no duplicates</td></tr><tr><td data-label="Field"><code>expiresAt</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">length 0 to 40</td></tr></tbody></table></div><h3 id="simswapcheckrequest">SimSwapCheckRequest<a class="anchor" href="#simswapcheckrequest" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>maxAge</code></td><td data-label="Type">integer</td><td data-label="Required">no</td><td data-label="Rules">1 to 2400</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr></tbody></table></div><h3 id="deviceswapcheckrequest">DeviceSwapCheckRequest<a class="anchor" href="#deviceswapcheckrequest" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>maxAge</code></td><td data-label="Type">integer</td><td data-label="Required">no</td><td data-label="Rules">1 to 2400</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr></tbody></table></div><h3 id="callforwardingcheckrequest">CallForwardingCheckRequest<a class="anchor" href="#callforwardingcheckrequest" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr></tbody></table></div><h3 id="kycmatchrequest">KycMatchRequest<a class="anchor" href="#kycmatchrequest" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr><tr><td data-label="Field"><code>idDocument</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>name</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>givenName</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>familyName</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>address</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>birthdate</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>email</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>postalCode</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr><tr><td data-label="Field"><code>country</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">length 1 to 256</td></tr></tbody></table></div><p>At least one of these must be present: <code>idDocument</code>, <code>name</code>, <code>givenName</code>, <code>familyName</code>, <code>address</code>, <code>birthdate</code>, <code>email</code>, <code>postalCode</code>, <code>country</code>.</p><h3 id="numberrecyclingrequest">NumberRecyclingRequest<a class="anchor" href="#numberrecyclingrequest" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr><tr><td data-label="Field"><code>specifiedDate</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}$; length 0 to 10</td></tr></tbody></table></div><h3 id="kyctenurerequest">KycTenureRequest<a class="anchor" href="#kyctenurerequest" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr><tr><td data-label="Field"><code>minTenureDays</code></td><td data-label="Type">integer</td><td data-label="Required">yes</td><td data-label="Rules">1 to 3650</td></tr></tbody></table></div><h3 id="devicelocationrequest">DeviceLocationRequest<a class="anchor" href="#devicelocationrequest" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr><tr><td data-label="Field"><code>latitude</code></td><td data-label="Type">number</td><td data-label="Required">yes</td><td data-label="Rules">-90 to 90</td></tr><tr><td data-label="Field"><code>longitude</code></td><td data-label="Type">number</td><td data-label="Required">yes</td><td data-label="Rules">-180 to 180</td></tr><tr><td data-label="Field"><code>radiusMeters</code></td><td data-label="Type">number</td><td data-label="Required">yes</td><td data-label="Rules">2000 to 200000</td></tr><tr><td data-label="Field"><code>maxAgeSeconds</code></td><td data-label="Type">integer</td><td data-label="Required">no</td><td data-label="Rules">60 to 3600</td></tr></tbody></table></div><h3 id="deviceroamingrequest">DeviceRoamingRequest<a class="anchor" href="#deviceroamingrequest" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>phoneNumber</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^\+[1-9][0-9]{4,14}$; length 0 to 16</td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of FRAUD_PREVENTION, ACCOUNT_TAKEOVER_CHECK, TRANSACTION_RISK</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">pattern ^[A-Za-z0-9._:-]{4,128}$</td></tr></tbody></table></div><h3 id="signalresponse">SignalResponse<a class="anchor" href="#signalresponse" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>signal</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of SIM_SWAP, DEVICE_SWAP, CALL_FORWARDING, KYC_MATCH, NUMBER_RECYCLING, KYC_TENURE, DEVICE_LOCATION, DEVICE_ROAMING</td></tr><tr><td data-label="Field"><code>result</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED</td></tr><tr><td data-label="Field"><code>fields</code></td><td data-label="Type">object</td><td data-label="Required">no</td><td data-label="Rules">KYC match only: per-attribute MATCH / NO_MATCH / NOT_AVAILABLE</td></tr><tr><td data-label="Field"><code>correlationId</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">format uuid</td></tr></tbody></table></div><h3 id="problem">Problem<a class="anchor" href="#problem" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>status</code></td><td data-label="Type">integer</td><td data-label="Required">yes</td><td data-label="Rules"></td></tr><tr><td data-label="Field"><code>code</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of INVALID_REQUEST, AUTHENTICATION_FAILED, ACCESS_DENIED, CONSENT_REQUIRED, REPLAY_REJECTED, RATE_LIMITED, PAYLOAD_TOO_LARGE, NOT_FOUND, INTERNAL, SERVICE_UNAVAILABLE</td></tr><tr><td data-label="Field"><code>message</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules"></td></tr><tr><td data-label="Field"><code>correlationId</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules"></td></tr></tbody></table></div><h3 id="tokenresponse">TokenResponse<a class="anchor" href="#tokenresponse" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>access_token</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules"></td></tr><tr><td data-label="Field"><code>token_type</code></td><td data-label="Type">enum</td><td data-label="Required">yes</td><td data-label="Rules">one of Bearer</td></tr><tr><td data-label="Field"><code>expires_in</code></td><td data-label="Type">integer</td><td data-label="Required">yes</td><td data-label="Rules">… to 300</td></tr><tr><td data-label="Field"><code>scope</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules"></td></tr></tbody></table></div><h3 id="consentcreated">ConsentCreated<a class="anchor" href="#consentcreated" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>id</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules">format uuid</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules"></td></tr><tr><td data-label="Field"><code>correlationId</code></td><td data-label="Type">string</td><td data-label="Required">yes</td><td data-label="Rules"></td></tr></tbody></table></div><h3 id="consent-2">Consent<a class="anchor" href="#consent-2" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>id</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">format uuid</td></tr><tr><td data-label="Field"><code>consentRef</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules"></td></tr><tr><td data-label="Field"><code>purposeCode</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules"></td></tr><tr><td data-label="Field"><code>signals</code></td><td data-label="Type">array of string</td><td data-label="Required">no</td><td data-label="Rules"></td></tr><tr><td data-label="Field"><code>expiresAt</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">format date-time</td></tr><tr><td data-label="Field"><code>revoked</code></td><td data-label="Type">boolean</td><td data-label="Required">no</td><td data-label="Rules"></td></tr><tr><td data-label="Field"><code>correlationId</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules"></td></tr></tbody></table></div><h3 id="statementsummary">StatementSummary<a class="anchor" href="#statementsummary" aria-label="Link to this section">#</a></h3><div class="table-wrap" role="region" aria-label="Table, scrolls sideways if needed" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Rules</th></tr></thead><tbody><tr><td data-label="Field"><code>id</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">format uuid</td></tr><tr><td data-label="Field"><code>periodStart</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">format date-time</td></tr><tr><td data-label="Field"><code>periodEnd</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules">format date-time</td></tr><tr><td data-label="Field"><code>currency</code></td><td data-label="Type">string</td><td data-label="Required">no</td><td data-label="Rules"></td></tr><tr><td data-label="Field"><code>usageCount</code></td><td data-label="Type">integer</td><td data-label="Required">no</td><td data-label="Rules"></td></tr><tr><td data-label="Field"><code>totalMinor</code></td><td data-label="Type">integer</td><td data-label="Required">no</td><td data-label="Rules">Integer minor units; prices are placeholders in the sandbox</td></tr></tbody></table></div><h2 id="full-definition-heading">Full definition</h2><p>The complete machine-readable definition, exactly as served for tools and code generators.</p><p class="actions"><a class="btn primary" href="/openapi.yaml" download="openapi.yaml">Download openapi.yaml</a><a class="btn" href="#full-definition">View the full YAML on this page</a></p><details class="code-box" id="full-definition"><summary>Show the full YAML (1112 lines)</summary><pre><code>openapi: 3.1.0
+info:
+  title: Telco Signal API (sandbox reference implementation)
+  version: 1.0.0
+  description: |-
+    SANDBOX: synthetic data only. NOT approved for live data. No certification or compliance is claimed.
+
+    One API for SIM swap, device swap, call forwarding, KYC match, number recycling, KYC tenure, device location and device roaming signals from several telcos. Deliberate deviations from the CAMARA definitions (docs/architecture.md section 11): four-state results instead of booleans, no 404 for unknown numbers, mandatory purposeCode + consentRef, sender-constrained tokens and signed requests.
+servers:
+  - url: https://api.sandbox.invalid
+    description: &quot;Placeholder: the sandbox runs locally; participant mTLS cannot be terminated on the static developer-portal host&quot;
+tags:
+  - name: auth
+  - name: consent
+  - name: signals
+  - name: statements
+paths:
+  /oauth/token:
+    post:
+      tags:
+        - auth
+      operationId: token
+      summary: Client-credentials token (private_key_jwt, mTLS-bound)
+      security:
+        - mutualTLS: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - grant_type
+                - client_id
+                - client_assertion_type
+                - client_assertion
+              properties:
+                grant_type:
+                  enum:
+                    - client_credentials
+                client_id:
+                  type: string
+                client_assertion_type:
+                  enum:
+                    - urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+                client_assertion:
+                  type: string
+                  description: JWT signed with your registered private key; aud = this endpoint; lifetime at most 60 s; single use
+                scope:
+                  type: string
+      responses:
+        &quot;200&quot;:
+          description: Access token bound to your client certificate (cnf.x5t#S256), lifetime at most 5 minutes
+          content:
+            application/json:
+              schema:
+                $ref: &quot;#/components/schemas/TokenResponse&quot;
+        &quot;400&quot;:
+          description: The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;401&quot;:
+          description: The signed request is outside the time window or its identifier was already used.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;403&quot;:
+          description: &quot;The caller is authenticated but not permitted: scope not granted, signal or purpose not entitled, or the participant is suspended.&quot;
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;429&quot;:
+          description: A rate limit or quota was exceeded.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;503&quot;:
+          description: A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+  /.well-known/jwks.json:
+    get:
+      tags:
+        - auth
+      operationId: jwks
+      summary: Platform token-verification keys (public)
+      security:
+        - mutualTLS: []
+      responses:
+        &quot;200&quot;:
+          description: JWK Set
+          content:
+            application/json:
+              schema:
+                type: object
+  /v1/consents:
+    post:
+      tags:
+        - consent
+      operationId: createConsent
+      summary: Register a consent / lawful-basis reference for a subject, purpose and signals
+      security: &amp;a1
+        - mutualTLS: []
+          accessToken: []
+      parameters: &amp;a3
+        - &amp;a2
+          $ref: &quot;#/components/parameters/RequestSignature&quot;
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: &quot;#/components/schemas/CreateConsentRequest&quot;
+      responses:
+        &quot;201&quot;:
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: &quot;#/components/schemas/ConsentCreated&quot;
+        &quot;400&quot;:
+          description: The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;401&quot;:
+          description: The signed request is outside the time window or its identifier was already used.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;403&quot;:
+          description: &quot;The caller is authenticated but not permitted: scope not granted, signal or purpose not entitled, or the participant is suspended.&quot;
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;429&quot;:
+          description: A rate limit or quota was exceeded.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+  /v1/consents/{id}:
+    get:
+      tags:
+        - consent
+      operationId: getConsent
+      summary: Read one of your consents
+      security: *a1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        &quot;200&quot;:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: &quot;#/components/schemas/Consent&quot;
+        &quot;401&quot;:
+          description: Token, client certificate binding, signature or client assertion could not be verified.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;403&quot;:
+          description: &quot;The caller is authenticated but not permitted: scope not granted, signal or purpose not entitled, or the participant is suspended.&quot;
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;404&quot;:
+          description: No such resource for your organisation (the same answer is given for other organisations&#39; resources).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+  /v1/consents/{id}/revoke:
+    post:
+      tags:
+        - consent
+      operationId: revokeConsent
+      summary: Revoke a consent
+      security: *a1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - *a2
+      responses:
+        &quot;200&quot;:
+          description: Revoked
+        &quot;401&quot;:
+          description: The signed request is outside the time window or its identifier was already used.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;403&quot;:
+          description: &quot;The caller is authenticated but not permitted: scope not granted, signal or purpose not entitled, or the participant is suspended.&quot;
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;404&quot;:
+          description: No such resource for your organisation (the same answer is given for other organisations&#39; resources).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+  /v1/signals/sim-swap/check:
+    post:
+      operationId: checkSimSwap
+      summary: Has the SIM been swapped within maxAge hours?
+      description: &quot;Requires scope &#96;sim-swap:check&#96;. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. Telco A speaks CAMARA SimSwap r4.3 &#96;check&#96;.&quot;
+      security: *a1
+      parameters: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: &quot;#/components/schemas/SimSwapCheckRequest&quot;
+      responses:
+        &quot;200&quot;:
+          description: Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)
+          content:
+            application/json:
+              schema:
+                $ref: &quot;#/components/schemas/SignalResponse&quot;
+        &quot;400&quot;:
+          description: The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;401&quot;:
+          description: Token, client certificate binding, signature or client assertion could not be verified.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;403&quot;:
+          description: No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;429&quot;:
+          description: A rate limit or quota was exceeded.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;500&quot;:
+          description: An unexpected platform error. Details are never returned to the caller.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;503&quot;:
+          description: A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+  /v1/signals/device-swap/check:
+    post:
+      operationId: checkDeviceSwap
+      summary: Has the device been swapped within maxAge hours?
+      description: &quot;Requires scope &#96;device-swap:check&#96;. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. Telco A speaks CAMARA DeviceSwap r4.3 &#96;check&#96;.&quot;
+      security: *a1
+      parameters: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: &quot;#/components/schemas/DeviceSwapCheckRequest&quot;
+      responses:
+        &quot;200&quot;:
+          description: Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)
+          content:
+            application/json:
+              schema:
+                $ref: &quot;#/components/schemas/SignalResponse&quot;
+        &quot;400&quot;:
+          description: The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;401&quot;:
+          description: Token, client certificate binding, signature or client assertion could not be verified.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;403&quot;:
+          description: No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;429&quot;:
+          description: A rate limit or quota was exceeded.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;500&quot;:
+          description: An unexpected platform error. Details are never returned to the caller.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;503&quot;:
+          description: A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+  /v1/signals/call-forwarding/check:
+    post:
+      operationId: checkCallForwarding
+      summary: Is unconditional call forwarding active?
+      description: &quot;Requires scope &#96;call-forwarding:check&#96;. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. Telco A speaks CAMARA CallForwardingSignal r4.3.&quot;
+      security: *a1
+      parameters: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: &quot;#/components/schemas/CallForwardingCheckRequest&quot;
+      responses:
+        &quot;200&quot;:
+          description: Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)
+          content:
+            application/json:
+              schema:
+                $ref: &quot;#/components/schemas/SignalResponse&quot;
+        &quot;400&quot;:
+          description: The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;401&quot;:
+          description: Token, client certificate binding, signature or client assertion could not be verified.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;403&quot;:
+          description: No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;429&quot;:
+          description: A rate limit or quota was exceeded.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;500&quot;:
+          description: An unexpected platform error. Details are never returned to the caller.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;503&quot;:
+          description: A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+  /v1/signals/kyc-match/check:
+    post:
+      operationId: checkKycMatch
+      summary: Do the supplied identity attributes match the subscriber record?
+      description: &quot;Requires scope &#96;kyc-match:check&#96;. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. KYC inputs are processed in memory only and are never stored or logged. Telco A speaks CAMARA KYC Match r2.2.&quot;
+      security: *a1
+      parameters: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: &quot;#/components/schemas/KycMatchRequest&quot;
+      responses:
+        &quot;200&quot;:
+          description: Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)
+          content:
+            application/json:
+              schema:
+                $ref: &quot;#/components/schemas/SignalResponse&quot;
+        &quot;400&quot;:
+          description: The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;401&quot;:
+          description: Token, client certificate binding, signature or client assertion could not be verified.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;403&quot;:
+          description: No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;429&quot;:
+          description: A rate limit or quota was exceeded.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;500&quot;:
+          description: An unexpected platform error. Details are never returned to the caller.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;503&quot;:
+          description: A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+  /v1/signals/number-recycling/check:
+    post:
+      operationId: checkNumberRecycling
+      summary: Has the number changed hands since specifiedDate?
+      description: &quot;Requires scope &#96;number-recycling:check&#96;. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. TRUE means the number was recycled (reassigned to a different subscriber) since the date. Telco A speaks CAMARA NumberRecycling r3.3 &#96;check&#96;.&quot;
+      security: *a1
+      parameters: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: &quot;#/components/schemas/NumberRecyclingRequest&quot;
+      responses:
+        &quot;200&quot;:
+          description: Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)
+          content:
+            application/json:
+              schema:
+                $ref: &quot;#/components/schemas/SignalResponse&quot;
+        &quot;400&quot;:
+          description: The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;401&quot;:
+          description: Token, client certificate binding, signature or client assertion could not be verified.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;403&quot;:
+          description: No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;429&quot;:
+          description: A rate limit or quota was exceeded.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;500&quot;:
+          description: An unexpected platform error. Details are never returned to the caller.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;503&quot;:
+          description: A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+  /v1/signals/kyc-tenure/check:
+    post:
+      operationId: checkKycTenure
+      summary: Has the line been active for at least minTenureDays?
+      description: &quot;Requires scope &#96;kyc-tenure:check&#96;. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. TRUE means continuous tenure of at least that many days. The platform converts the days to the date CAMARA expects. Telco A speaks CAMARA KYC Tenure r3.4 &#96;check-tenure&#96;.&quot;
+      security: *a1
+      parameters: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: &quot;#/components/schemas/KycTenureRequest&quot;
+      responses:
+        &quot;200&quot;:
+          description: Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)
+          content:
+            application/json:
+              schema:
+                $ref: &quot;#/components/schemas/SignalResponse&quot;
+        &quot;400&quot;:
+          description: The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;401&quot;:
+          description: Token, client certificate binding, signature or client assertion could not be verified.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;403&quot;:
+          description: No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;429&quot;:
+          description: A rate limit or quota was exceeded.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;500&quot;:
+          description: An unexpected platform error. Details are never returned to the caller.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;503&quot;:
+          description: A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+  /v1/signals/device-location/check:
+    post:
+      operationId: checkDeviceLocation
+      summary: Is the device inside the circle?
+      description: &quot;Requires scope &#96;device-location:check&#96;. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. SENSITIVE: needs explicit per-subject consent, a radius of at least 2000 m, and is limited to a few checks per subject per hour. The circle is processed in memory and never stored or logged. TRUE is inside, FALSE is outside; a partial overlap is UNAVAILABLE. Telco A speaks CAMARA LocationVerification r4.3 &#96;verify&#96;.&quot;
+      security: *a1
+      parameters: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: &quot;#/components/schemas/DeviceLocationRequest&quot;
+      responses:
+        &quot;200&quot;:
+          description: Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)
+          content:
+            application/json:
+              schema:
+                $ref: &quot;#/components/schemas/SignalResponse&quot;
+        &quot;400&quot;:
+          description: The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;401&quot;:
+          description: Token, client certificate binding, signature or client assertion could not be verified.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;403&quot;:
+          description: No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;429&quot;:
+          description: A rate limit or quota was exceeded.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;500&quot;:
+          description: An unexpected platform error. Details are never returned to the caller.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;503&quot;:
+          description: A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+  /v1/signals/device-roaming/check:
+    post:
+      operationId: checkDeviceRoaming
+      summary: Is the device roaming abroad right now?
+      description: &quot;Requires scope &#96;device-roaming:check&#96;. Answers are four-state: TRUE, FALSE, UNAVAILABLE, NOT_SUPPORTED. FALSE is returned only when the telco gave an explicit, valid negative; a timeout, error, invalid response or unsupported signal is never FALSE. TRUE means roaming. The country is deliberately not returned. Telco A speaks CAMARA DeviceRoamingStatus r2.2 &#96;retrieve&#96;.&quot;
+      security: *a1
+      parameters: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: &quot;#/components/schemas/DeviceRoamingRequest&quot;
+      responses:
+        &quot;200&quot;:
+          description: Signal result (UNAVAILABLE and NOT_SUPPORTED are answered with HTTP 200 and are not charged)
+          content:
+            application/json:
+              schema:
+                $ref: &quot;#/components/schemas/SignalResponse&quot;
+        &quot;400&quot;:
+          description: The request did not match the published schema (unknown field, wrong type, bad format, missing purpose or consent reference).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;401&quot;:
+          description: Token, client certificate binding, signature or client assertion could not be verified.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;403&quot;:
+          description: No valid consent or lawful-basis reference for this subject, purpose and signal (missing, expired, revoked or not permitted). The reason is deliberately not disclosed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;429&quot;:
+          description: A rate limit or quota was exceeded.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;500&quot;:
+          description: An unexpected platform error. Details are never returned to the caller.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;503&quot;:
+          description: A security dependency (for example the replay or rate-limit store) is unavailable, so the platform refuses to serve (fail closed).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+  /v1/statements:
+    get:
+      tags:
+        - statements
+      operationId: listStatements
+      summary: Your settlement statements
+      security: *a1
+      responses:
+        &quot;200&quot;:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statements:
+                    type: array
+                    items:
+                      $ref: &quot;#/components/schemas/StatementSummary&quot;
+                  correlationId:
+                    type: string
+        &quot;401&quot;:
+          description: Token, client certificate binding, signature or client assertion could not be verified.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;403&quot;:
+          description: &quot;The caller is authenticated but not permitted: scope not granted, signal or purpose not entitled, or the participant is suspended.&quot;
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+  /v1/statements/{id}:
+    get:
+      tags:
+        - statements
+      operationId: getStatement
+      summary: One of your statements, with line items
+      security: *a1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        &quot;200&quot;:
+          description: OK
+        &quot;401&quot;:
+          description: Token, client certificate binding, signature or client assertion could not be verified.
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;403&quot;:
+          description: &quot;The caller is authenticated but not permitted: scope not granted, signal or purpose not entitled, or the participant is suspended.&quot;
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+        &quot;404&quot;:
+          description: No such resource for your organisation (the same answer is given for other organisations&#39; resources).
+          content:
+            application/problem+json:
+              schema:
+                $ref: &quot;#/components/schemas/Problem&quot;
+components:
+  securitySchemes:
+    mutualTLS:
+      type: mutualTLS
+      description: TLS 1.3 preferred (1.2 minimum) with a client certificate registered for your client
+    accessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: &quot;Sender-constrained: the token is bound to your client certificate and is useless with any other&quot;
+  parameters:
+    RequestSignature:
+      name: X-Request-Signature
+      in: header
+      required: true
+      description: Compact JWS (ES256 or PS256, your registered key) over {htm, htu, dig (base64url SHA-256 of the body), iat (within 60 s), jti (single use, 16-64 chars)}
+      schema:
+        type: string
+        maxLength: 4096
+  schemas:
+    CreateConsentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - phoneNumber
+        - consentRef
+        - purposeCode
+        - signals
+        - expiresAt
+      properties:
+        phoneNumber: &amp;a4
+          type: string
+          pattern: ^\+[1-9][0-9]{4,14}$
+          maxLength: 16
+        consentRef: &amp;a5
+          type: string
+          pattern: ^[A-Za-z0-9._:-]{4,128}$
+        purposeCode:
+          enum:
+            - FRAUD_PREVENTION
+            - ACCOUNT_TAKEOVER_CHECK
+            - TRANSACTION_RISK
+        signals:
+          type: array
+          items:
+            enum:
+              - SIM_SWAP
+              - DEVICE_SWAP
+              - CALL_FORWARDING
+              - KYC_MATCH
+              - NUMBER_RECYCLING
+              - KYC_TENURE
+              - DEVICE_LOCATION
+              - DEVICE_ROAMING
+          minItems: 1
+          maxItems: 8
+          uniqueItems: true
+        expiresAt:
+          type: string
+          maxLength: 40
+    SimSwapCheckRequest: &amp;a6
+      type: object
+      additionalProperties: false
+      required:
+        - phoneNumber
+        - purposeCode
+        - consentRef
+      properties:
+        phoneNumber: *a4
+        maxAge:
+          type: integer
+          minimum: 1
+          maximum: 2400
+        purposeCode:
+          enum:
+            - FRAUD_PREVENTION
+            - ACCOUNT_TAKEOVER_CHECK
+            - TRANSACTION_RISK
+        consentRef: *a5
+    DeviceSwapCheckRequest: *a6
+    CallForwardingCheckRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - phoneNumber
+        - purposeCode
+        - consentRef
+      properties:
+        phoneNumber: *a4
+        purposeCode:
+          enum:
+            - FRAUD_PREVENTION
+            - ACCOUNT_TAKEOVER_CHECK
+            - TRANSACTION_RISK
+        consentRef: *a5
+    KycMatchRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - phoneNumber
+        - purposeCode
+        - consentRef
+      properties:
+        phoneNumber: *a4
+        purposeCode:
+          enum:
+            - FRAUD_PREVENTION
+            - ACCOUNT_TAKEOVER_CHECK
+            - TRANSACTION_RISK
+        consentRef: *a5
+        idDocument: &amp;a7
+          type: string
+          minLength: 1
+          maxLength: 256
+        name: *a7
+        givenName: *a7
+        familyName: *a7
+        address: *a7
+        birthdate: *a7
+        email: *a7
+        postalCode: *a7
+        country: *a7
+      anyOf:
+        - required:
+            - idDocument
+          properties:
+            idDocument: *a7
+        - required:
+            - name
+          properties:
+            name: *a7
+        - required:
+            - givenName
+          properties:
+            givenName: *a7
+        - required:
+            - familyName
+          properties:
+            familyName: *a7
+        - required:
+            - address
+          properties:
+            address: *a7
+        - required:
+            - birthdate
+          properties:
+            birthdate: *a7
+        - required:
+            - email
+          properties:
+            email: *a7
+        - required:
+            - postalCode
+          properties:
+            postalCode: *a7
+        - required:
+            - country
+          properties:
+            country: *a7
+    NumberRecyclingRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - phoneNumber
+        - purposeCode
+        - consentRef
+        - specifiedDate
+      properties:
+        phoneNumber: *a4
+        purposeCode: &amp;a8
+          enum:
+            - FRAUD_PREVENTION
+            - ACCOUNT_TAKEOVER_CHECK
+            - TRANSACTION_RISK
+        consentRef: *a5
+        specifiedDate:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+          maxLength: 10
+    KycTenureRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - phoneNumber
+        - purposeCode
+        - consentRef
+        - minTenureDays
+      properties:
+        phoneNumber: *a4
+        purposeCode: *a8
+        consentRef: *a5
+        minTenureDays:
+          type: integer
+          minimum: 1
+          maximum: 3650
+    DeviceLocationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - phoneNumber
+        - purposeCode
+        - consentRef
+        - latitude
+        - longitude
+        - radiusMeters
+      properties:
+        phoneNumber: *a4
+        purposeCode: *a8
+        consentRef: *a5
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+        radiusMeters:
+          type: number
+          minimum: 2000
+          maximum: 200000
+        maxAgeSeconds:
+          type: integer
+          minimum: 60
+          maximum: 3600
+    DeviceRoamingRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - phoneNumber
+        - purposeCode
+        - consentRef
+      properties:
+        phoneNumber: *a4
+        purposeCode: *a8
+        consentRef: *a5
+    SignalResponse:
+      type: object
+      required:
+        - signal
+        - result
+        - correlationId
+      properties:
+        signal:
+          enum:
+            - SIM_SWAP
+            - DEVICE_SWAP
+            - CALL_FORWARDING
+            - KYC_MATCH
+            - NUMBER_RECYCLING
+            - KYC_TENURE
+            - DEVICE_LOCATION
+            - DEVICE_ROAMING
+        result:
+          enum:
+            - &quot;TRUE&quot;
+            - &quot;FALSE&quot;
+            - UNAVAILABLE
+            - NOT_SUPPORTED
+        fields:
+          type: object
+          description: &quot;KYC match only: per-attribute MATCH / NO_MATCH / NOT_AVAILABLE&quot;
+          additionalProperties:
+            enum:
+              - MATCH
+              - NO_MATCH
+              - NOT_AVAILABLE
+        correlationId:
+          type: string
+          format: uuid
+    Problem:
+      type: object
+      required:
+        - status
+        - code
+        - message
+        - correlationId
+      properties:
+        status:
+          type: integer
+        code:
+          enum:
+            - INVALID_REQUEST
+            - AUTHENTICATION_FAILED
+            - ACCESS_DENIED
+            - CONSENT_REQUIRED
+            - REPLAY_REJECTED
+            - RATE_LIMITED
+            - PAYLOAD_TOO_LARGE
+            - NOT_FOUND
+            - INTERNAL
+            - SERVICE_UNAVAILABLE
+        message:
+          type: string
+        correlationId:
+          type: string
+      description: Errors never reveal internals and never disclose whether a number exists.
+    TokenResponse:
+      type: object
+      required:
+        - access_token
+        - token_type
+        - expires_in
+        - scope
+      properties:
+        access_token:
+          type: string
+        token_type:
+          enum:
+            - Bearer
+        expires_in:
+          type: integer
+          maximum: 300
+        scope:
+          type: string
+    ConsentCreated:
+      type: object
+      required:
+        - id
+        - consentRef
+        - correlationId
+      properties:
+        id:
+          type: string
+          format: uuid
+        consentRef:
+          type: string
+        correlationId:
+          type: string
+    Consent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        consentRef:
+          type: string
+        purposeCode:
+          type: string
+        signals:
+          type: array
+          items:
+            type: string
+        expiresAt:
+          type: string
+          format: date-time
+        revoked:
+          type: boolean
+        correlationId:
+          type: string
+    StatementSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        periodStart:
+          type: string
+          format: date-time
+        periodEnd:
+          type: string
+          format: date-time
+        currency:
+          type: string
+        usageCount:
+          type: integer
+        totalMinor:
+          type: integer
+          description: Integer minor units; prices are placeholders in the sandbox
+</code></pre></details>
+<nav class="pager" aria-label="Previous and next pages"><a class="prev" href="/signals"><span>Previous</span>Signals reference</a><a class="next" href="/errors"><span>Next</span>Errors and results</a></nav></article></main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#overview">Overview</a></li><li class="l3"><a href="#servers">Servers</a></li><li class="l2"><a href="#authentication">Authentication</a></li><li class="l2"><a href="#operations-at-a-glance">Operations at a glance</a></li><li class="l2"><a href="#token-and-keys">Token and keys</a></li><li class="l3"><a href="#post-oauth-token">POST /oauth/token</a></li><li class="l3"><a href="#get-well-known-jwks-json">GET /.well-known/jwks.json</a></li><li class="l2"><a href="#consent">Consent</a></li><li class="l3"><a href="#post-v1-consents">POST /v1/consents</a></li><li class="l3"><a href="#get-v1-consents-id">GET /v1/consents/{id}</a></li><li class="l3"><a href="#post-v1-consents-id-revoke">POST /v1/consents/{id}/revoke</a></li><li class="l2"><a href="#signals">Signals</a></li><li class="l3"><a href="#post-v1-signals-sim-swap-check">POST /v1/signals/sim-swap/check</a></li><li class="l3"><a href="#post-v1-signals-device-swap-check">POST /v1/signals/device-swap/check</a></li><li class="l3"><a href="#post-v1-signals-call-forwarding-check">POST /v1/signals/call-forwarding/check</a></li><li class="l3"><a href="#post-v1-signals-kyc-match-check">POST /v1/signals/kyc-match/check</a></li><li class="l3"><a href="#post-v1-signals-number-recycling-check">POST /v1/signals/number-recycling/check</a></li><li class="l3"><a href="#post-v1-signals-kyc-tenure-check">POST /v1/signals/kyc-tenure/check</a></li><li class="l3"><a href="#post-v1-signals-device-location-check">POST /v1/signals/device-location/check</a></li><li class="l3"><a href="#post-v1-signals-device-roaming-check">POST /v1/signals/device-roaming/check</a></li><li class="l2"><a href="#statements">Statements</a></li><li class="l3"><a href="#get-v1-statements">GET /v1/statements</a></li><li class="l3"><a href="#get-v1-statements-id">GET /v1/statements/{id}</a></li><li class="l2"><a href="#schemas">Schemas</a></li><li class="l3"><a href="#createconsentrequest">CreateConsentRequest</a></li><li class="l3"><a href="#simswapcheckrequest">SimSwapCheckRequest</a></li><li class="l3"><a href="#deviceswapcheckrequest">DeviceSwapCheckRequest</a></li><li class="l3"><a href="#callforwardingcheckrequest">CallForwardingCheckRequest</a></li><li class="l3"><a href="#kycmatchrequest">KycMatchRequest</a></li><li class="l3"><a href="#numberrecyclingrequest">NumberRecyclingRequest</a></li><li class="l3"><a href="#kyctenurerequest">KycTenureRequest</a></li><li class="l3"><a href="#devicelocationrequest">DeviceLocationRequest</a></li><li class="l3"><a href="#deviceroamingrequest">DeviceRoamingRequest</a></li><li class="l3"><a href="#signalresponse">SignalResponse</a></li><li class="l3"><a href="#problem">Problem</a></li><li class="l3"><a href="#tokenresponse">TokenResponse</a></li><li class="l3"><a href="#consentcreated">ConsentCreated</a></li><li class="l3"><a href="#consent-2">Consent</a></li><li class="l3"><a href="#statementsummary">StatementSummary</a></li></ul></aside></div>
+<footer class="site-footer"><div class="footer-cols"><div><p>Getting started</p><ul><li><a href="/">Introduction</a></li><li><a href="/authentication">Authentication</a></li><li><a href="/sandbox">Sandbox and test data</a></li></ul></div><div><p>API</p><ul><li><a href="/errors">Errors and results</a></li><li><a href="/sandbox#limits-defaults-configurable-per-participant">Rate limits</a></li><li><a href="/versions">Versioning and changelog</a></li></ul></div><div><p>API reference</p><ul><li><a href="/signals">Signals reference</a></li><li><a href="/openapi">OpenAPI definition</a></li></ul></div><div><p>Support</p><ul><li><a href="/support">Getting help</a></li></ul></div><div><p>Signals</p><ul><li><a href="/signals#has-the-sim-been-swapped-within-maxage-hours">SIM swap</a></li><li><a href="/signals#has-the-device-been-swapped-within-maxage-hours">Device swap</a></li><li><a href="/signals#is-unconditional-call-forwarding-active">Call forwarding</a></li><li><a href="/signals#do-the-supplied-identity-attributes-match-the-subscriber-record">KYC match</a></li><li><a href="/signals#has-the-number-changed-hands-since-specifieddate">Number recycling</a></li><li><a href="/signals#has-the-line-been-active-for-at-least-mintenuredays">KYC tenure</a></li><li><a href="/signals#is-the-device-inside-the-circle">Device location</a></li><li><a href="/signals#is-the-device-roaming-abroad-right-now">Device roaming</a></li></ul></div></div><p><strong>Sandbox reference implementation.</strong> SANDBOX: synthetic data only. NOT approved for live data. No certification or compliance is claimed.</p></footer></body></html>
