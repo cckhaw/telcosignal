@@ -24,7 +24,7 @@ describe("portal structure and navigation", () => {
     for (const f of pages()) {
       const t = html(f);
       for (const s of ["Documentation", "API reference", "Support"]) expect(t, `${f} header ${s}`).toMatch(new RegExp(`<nav class="topnav"[\\s\\S]*>${s}</a>`));
-      for (const p of ['href="/authentication"', 'href="/sandbox"', 'href="/signals"', 'href="/errors"', 'href="/versions"', 'href="/support"', 'href="/openapi.yaml"']) expect(t.split('<main')[0] ?? "", `${f} sidebar ${p}`).toContain(p);
+      for (const p of ['href="/authentication"', 'href="/sandbox"', 'href="/signals"', 'href="/openapi"', 'href="/errors"', 'href="/versions"', 'href="/support"']) expect(t.split('<main')[0] ?? "", `${f} sidebar ${p}`).toContain(p);
       expect(t, f).toContain('aria-label="Breadcrumb"');
       if (f !== "404.html") expect((t.split('<main')[0] ?? "").match(/aria-current="page"/g)?.length, `${f} exactly one current page in the sidebar`).toBe(1);
     }
@@ -49,7 +49,7 @@ describe("portal structure and navigation", () => {
     const sig = html("signals.html"); const home = html("index.html");
     const targets = [...((home.split("<main")[1] ?? "").split("</main>")[0] ?? "").matchAll(/href="\/signals#([^"]+)"/g)].map((m) => m[1]!); expect(targets.length).toBe(8);
     for (const id of targets) expect(sig).toContain(`id="${id}"`);
-    const order = ["index.html", "authentication.html", "sandbox.html", "signals.html", "errors.html", "versions.html", "support.html"];
+    const order = ["index.html", "authentication.html", "sandbox.html", "signals.html", "openapi.html", "errors.html", "versions.html", "support.html"];
     const url = (f: string) => (f === "index.html" ? "/" : `/${f.replace(".html", "")}`);
     order.forEach((f, i) => { const t = html(f); if (i > 0) expect(t, f).toContain(`class="prev" href="${url(order[i - 1]!)}"`); if (i < order.length - 1) expect(t, f).toContain(`class="next" href="${url(order[i + 1]!)}"`); });
   });
@@ -69,6 +69,15 @@ describe("portal structure and navigation", () => {
     const home = html("index.html");
     expect(home).toContain('class="hero"'); expect(home).toContain('class="banner"'); expect(home).not.toMatch(/Launch signals|Second-wave/i);
     expect((home.match(/class="service"/g) ?? []).length).toBe(8);
+  });
+  it("the OpenAPI page is a readable reference with the full YAML as a download and in a code box (not raw YAML)", () => {
+    const t = html("openapi.html"); const yaml = readFileSync(join(dir, "openapi.yaml"), "utf8");
+    expect(t).toContain('href="/openapi.yaml" download="openapi.yaml"'); expect(t).toContain('<details class="code-box" id="full-definition">');
+    for (const path of yaml.match(/^ {2}\/[^\n]*(?=:$)/gm)?.map((x) => x.trim()) ?? []) expect(t, path).toContain(path);      // every operation in the definition is on the page
+    for (const h of ["Overview", "Authentication", "Operations at a glance", "Signals", "Schemas", "Full definition"]) expect(t, h).toContain(`>${h}<`);
+    for (const m of ["POST /v1/signals/sim-swap/check", "GET /v1/statements", "POST /oauth/token"]) expect(t, m).toContain(`<h3 id="${m.toLowerCase().replace(/[^a-z0-9]+/g, "-")}">`);
+    expect(t).toContain("Request body"); expect(t).toContain("Responses"); expect(t).toContain("mutualTLS");
+    expect((t.split("</main>")[0] ?? "").replace(/<pre>[\s\S]*?<\/pre>/g, "")).not.toMatch(/^openapi: 3\.1\.0/m);        // the YAML appears only inside the code box
   });
   it("tables carry column names on every cell (the phone layout stacks them) and scope on headers; wide tables and code scroll instead of overflowing", () => {
     for (const f of pages()) for (const tb of html(f).match(/<table>[\s\S]*?<\/table>/g) ?? []) {
