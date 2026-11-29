@@ -1,0 +1,17 @@
+# Nothing secret or generated may enter a build context (F-M10-3): the sandbox directory holds generated private keys and database passwords.
+.git
+.github
+.sandbox
+node_modules
+dist
+coverage
+*.log
+*.rdb
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.csr
+*-report.json
+load-*.json
