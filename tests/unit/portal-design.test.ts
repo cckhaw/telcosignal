@@ -25,7 +25,7 @@ describe("portal structure and navigation", () => {
       const t = html(f);
       for (const s of ["Documentation", "API reference", "Support"]) expect(t, `${f} header ${s}`).toMatch(new RegExp(`<nav class="topnav"[\\s\\S]*>${s}</a>`));
       for (const p of ['href="/authentication"', 'href="/sandbox"', 'href="/signals"', 'href="/errors"', 'href="/versions"', 'href="/support"', 'href="/openapi.yaml"']) expect(t.split('<main')[0] ?? "", `${f} sidebar ${p}`).toContain(p);
-      if (f !== "index.html") expect(t, f).toContain('aria-label="Breadcrumb"');      // the home page is the root: its hero starts the page
+      expect(t, f).toContain('aria-label="Breadcrumb"');
       if (f !== "404.html") expect((t.split('<main')[0] ?? "").match(/aria-current="page"/g)?.length, `${f} exactly one current page in the sidebar`).toBe(1);
     }
     expect(html("signals.html")).toContain('class="toc"'); expect(html("signals.html")).toContain('class="toc-inline"');
@@ -47,7 +47,7 @@ describe("portal structure and navigation", () => {
   });
   it("home page cards link to anchors that exist on the signals page, and previous/next links walk every page in order", () => {
     const sig = html("signals.html"); const home = html("index.html");
-    const targets = [...(home.split("<main")[1] ?? "").matchAll(/href="\/signals#([^"]+)"/g)].map((m) => m[1]!); expect(targets.length).toBe(8);
+    const targets = [...((home.split("<main")[1] ?? "").split("</main>")[0] ?? "").matchAll(/href="\/signals#([^"]+)"/g)].map((m) => m[1]!); expect(targets.length).toBe(8);
     for (const id of targets) expect(sig).toContain(`id="${id}"`);
     const order = ["index.html", "authentication.html", "sandbox.html", "signals.html", "errors.html", "versions.html", "support.html"];
     const url = (f: string) => (f === "index.html" ? "/" : `/${f.replace(".html", "")}`);
@@ -57,16 +57,17 @@ describe("portal structure and navigation", () => {
     const side = (f: string) => (html(f).split("<main")[0] ?? "");
     for (const f of pages()) {
       const t = side(f);
-      for (const g of ["Getting started", "Signals", "API", "API reference", "Support"]) expect(t, `${f} group ${g}`).toContain(`<summary>${g}</summary>`);
+      expect(t, f).toContain('<p class="group-label">Getting started</p>');      // the first group is a labelled list, the others collapse
+      for (const g of ["Signals", "API", "API reference", "Support"]) expect(t, `${f} group ${g}`).toContain(`<summary>${g}</summary>`);
       expect(t, `${f} flat menu`).not.toContain('class="sub"');
     }
     const idsOf = (page: string) => new Set([...html(page).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!));
     for (const m of side("index.html").matchAll(/href="\/([a-z]*)#([^"]+)"/g)) expect(idsOf(m[1] ? `${m[1]}.html` : "index.html"), `/${m[1]}#${m[2]}`).toContain(m[2]);
     expect([...side("index.html").matchAll(/href="\/signals#/g)].length).toBe(8);
   });
-  it("the home page leads with a gradient title and one flat list of signal cards", () => {
+  it("the home page leads with the title, a banner and one flat list of signal cards", () => {
     const home = html("index.html");
-    expect(home).toContain('class="hero"'); expect(home).toContain('class="grad"'); expect(home).not.toMatch(/Launch signals|Second-wave/i);
+    expect(home).toContain('class="hero"'); expect(home).toContain('class="banner"'); expect(home).not.toMatch(/Launch signals|Second-wave/i);
     expect((home.match(/class="service"/g) ?? []).length).toBe(8);
   });
   it("tables carry column names on every cell (the phone layout stacks them) and scope on headers; wide tables and code scroll instead of overflowing", () => {
@@ -85,8 +86,13 @@ describe("portal stylesheet", () => {
   it("is responsive for phone, tablet and desktop, respects the reader's preferences, and loads nothing external", () => {
     const css = readFileSync(join(dir, "style.css"), "utf8");
     for (const bp of ["640px", "768px", "1024px", "1280px"]) expect(css, bp).toContain(`min-width: ${bp}`);
-    for (const q of ["prefers-color-scheme: dark", "prefers-reduced-motion: reduce", "@media print", ":focus-visible", "max-width: 639.98px"]) expect(css, q).toContain(q);
+    for (const q of ["prefers-reduced-motion: reduce", "@media print", ":focus-visible", "max-width: 639.98px"]) expect(css, q).toContain(q);
     expect(css).not.toMatch(/@import|url\(\s*["']?(https?:)?\/\//i); expect(css).not.toMatch(/\bexpression\(|javascript:/i);
     expect(css).toMatch(/\.nav-toggle:checked ~ \.layout \.sidebar/);
+  });
+  it("is light mode only: no dark-mode rules, and every page declares a light colour scheme", () => {
+    const css = readFileSync(join(dir, "style.css"), "utf8");
+    expect(css).not.toMatch(/prefers-color-scheme\s*:\s*dark/i); expect(css).toMatch(/color-scheme:\s*light\s*;/); expect(css).not.toMatch(/color-scheme:\s*light dark/);
+    for (const f of pages()) { expect(html(f), f).toContain('<meta name="color-scheme" content="light">'); expect(html(f), f).not.toContain("light dark"); }
   });
 });

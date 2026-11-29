@@ -54,27 +54,29 @@ const page = (file: string, title: string, body: string, o: PageOpts = {}) => {
   const prev = idx > 0 ? ORDER[idx - 1]! : undefined, next = idx >= 0 && idx < ORDER.length - 1 ? ORDER[idx + 1]! : undefined;
   const desc = o.lead ?? "Developer documentation for the Telco Signal API sandbox reference implementation.";
   const link = (l: NavLink) => `<li><a href="${l.href ?? href(l.file ?? "index.html")}"${l.file === file ? ' aria-current="page"' : ""}>${esc(l.label)}</a></li>`;
-  const nav = navGroups().map((g) => `<details class="group" open><summary>${esc(g.title)}</summary><ul>${g.items.map(link).join("")}</ul></details>`).join("");
+  const nav = navGroups().map((g, i) => i === 0
+    ? `<div class="group flat"><p class="group-label">${esc(g.title)}</p><ul>${g.items.map(link).join("")}</ul></div>`
+    : `<details class="group"${g.items.some((l) => l.file === file) ? " open" : ""}><summary>${esc(g.title)}</summary><ul>${g.items.map(link).join("")}</ul></details>`).join("");
   const top = TABS.map((t) => `<a href="${href(t.to)}"${t === sec ? ' aria-current="true"' : ""}>${esc(t.title)}</a>`).join("");
-  const crumbs = `<li><a href="/">Home</a></li>${sec && file !== "index.html" ? `<li>${esc(sec.title)}</li>` : ""}${file !== "index.html" ? `<li aria-current="page">${esc(title)}</li>` : ""}`;
+  const crumbs = `<li><a href="/">Docs</a></li>${sec && file !== "index.html" ? `<li>${esc(sec.title)}</li>` : ""}<li aria-current="page">${esc(file === "index.html" ? LABEL[file]! : title)}</li>`;
   const hasToc = toc.length >= 2;
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="${esc(desc)}"><title>${esc(title)} - Telco Signal API developer portal (sandbox)</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="description" content="${esc(desc)}"><title>${esc(title)} - Telco Signal API developer portal (sandbox)</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>
 <body><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Show or hide the navigation menu">
 <a class="skip" href="#main">Skip to content</a>
-<div class="sandbox-bar" role="note">${esc(BANNER)}</div>
+<div class="sandbox-bar" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg><span>${esc(BANNER)}</span></div>
 <header class="site-header"><div class="bar"><label for="nav-toggle" class="menu-button"><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></label>
 <a class="brand" href="/"><span class="logo" aria-hidden="true"></span><span class="brand-name">Telco Signal API</span><span class="brand-sub">Docs</span></a>
-<nav class="topnav" aria-label="Sections">${top}</nav><span class="badges"><span class="badge env">Sandbox</span><span class="badge">API v1</span></span></div></header>
+<nav class="topnav" aria-label="Sections">${top}</nav><a class="cta" href="/authentication">Get started</a></div></header>
 <div class="layout"><label for="nav-toggle" class="scrim" aria-hidden="true"></label>
 <aside class="sidebar" aria-label="Documentation menu"><nav aria-label="Documentation">${nav}</nav></aside>
-<main id="main" class="content">${file === "index.html" ? "" : `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>${crumbs}</ol></nav>`}
+<main id="main" class="content"><nav class="breadcrumbs" aria-label="Breadcrumb"><ol>${crumbs}</ol></nav>
 <article>${o.hero ?? `<h1>${esc(title)}</h1>${o.lead ? `<p class="lead">${esc(o.lead)}</p>` : ""}`}
 ${hasToc ? `<details class="toc-inline"><summary>On this page</summary>${tocList(toc)}</details>` : ""}
 ${html}
 <nav class="pager" aria-label="Previous and next pages">${prev ? `<a class="prev" href="${href(prev)}"><span>Previous</span>${esc(LABEL[prev]!)}</a>` : "<span></span>"}${next ? `<a class="next" href="${href(next)}"><span>Next</span>${esc(LABEL[next]!)}</a>` : "<span></span>"}</nav></article></main>
 <aside class="toc" aria-label="On this page">${hasToc ? `<p class="toc-title">On this page</p>${tocList(toc)}` : ""}</aside></div>
-<footer class="site-footer"><p><strong>Sandbox reference implementation.</strong> ${esc(BANNER)}</p><p class="links"><a href="/">Overview</a><a href="/authentication">Authentication</a><a href="/signals">Signals</a><a href="/errors">Errors and results</a><a href="/sandbox">Sandbox</a><a href="/versions">Versioning</a><a href="/support">Support</a><a href="/openapi.yaml">OpenAPI definition</a></p><p class="muted">This portal is generated from the OpenAPI definition and the platform's error catalogue.</p></footer></body></html>\n`;
+<footer class="site-footer"><div class="footer-cols">${navGroups().filter((g) => g.title !== "Signals").map((g) => `<div><p>${esc(g.title)}</p><ul>${g.items.map((l) => `<li><a href="${l.href ?? href(l.file ?? "index.html")}">${esc(l.label)}</a></li>`).join("")}</ul></div>`).join("")}<div><p>Signals</p><ul>${signalLinks.map((l) => `<li><a href="${l.href ?? "/signals"}">${esc(l.label)}</a></li>`).join("")}</ul></div></div><p><strong>Sandbox reference implementation.</strong> ${esc(BANNER)}</p></footer></body></html>\n`;
 };
 const code = (s: string) => `<pre><code>${esc(s)}</code></pre>`;
 type Cell = string | { html: string };
@@ -94,9 +96,10 @@ export function buildPortal(outDir: string, specYaml?: string): string[] {
   const keyOf = (path: string) => path.split("/")[3] ?? "";
   const anchorOf = (op: { summary: string }) => `/signals#${slug(op.summary)}`;
   signalLinks = sigOps.map(({ path, op }) => ({ label: SIGNAL_NAME[keyOf(path)] ?? op.summary, href: anchorOf(op) }));
-  const service = ({ path, op }: (typeof sigOps)[number]) => `<div class="service"><p class="card-title">${esc(SIGNAL_NAME[keyOf(path)] ?? op.summary)}</p><p>${esc(op.summary)}</p><p><code>${esc(path)}</code></p><ul class="links"><li><a href="${anchorOf(op)}">Reference</a></li><li><a href="/sandbox">Sandbox values</a></li></ul></div>`;
+  const CHECK = `<span class="chip" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg></span>`;
+  const service = ({ path, op }: (typeof sigOps)[number]) => `<div class="service"><div class="card-head">${CHECK}<p class="card-title">${esc(SIGNAL_NAME[keyOf(path)] ?? op.summary)}</p></div><p>${esc(op.summary)}</p><p><code>${esc(path)}</code></p><ul class="links"><li><a href="${anchorOf(op)}">Reference</a></li><li><a href="/sandbox">Sandbox values</a></li></ul></div>`;
   const cards = `<p>Eight signals, each answering one narrow question with a four-state result. Every request needs its own consent, and device location has extra limits (see Privacy below).</p><div class="cards">${sigOps.map(service).join("")}</div>`;
-  const hero = `<section class="hero"><p class="eyebrow">Developer documentation</p><h1><span class="grad">Telco Signal API</span> developer documentation</h1><p class="lead">One API through which banks and other participants ask mobile-network questions for fraud prevention, answered by several telcos with different interfaces, with consent checked every time. Start with authentication, try the sandbox, then pick a signal.</p><p class="actions"><a class="btn primary" href="/authentication">Get started</a><a class="btn" href="/signals">API reference</a><a class="btn" href="/openapi.yaml">OpenAPI definition</a></p></section>`;
+  const hero = `<section class="hero"><h1>Telco Signal API</h1><div class="banner" aria-hidden="true"><div><span class="banner-title">One API for mobile-network fraud signals</span><span class="banner-sub">Sandbox developer documentation</span></div></div><p class="lead">One API through which banks and other participants ask mobile-network questions for fraud prevention, answered by several telcos with different interfaces, with consent checked every time. Start with authentication, try the sandbox, then pick a signal.</p><p class="actions"><a class="btn primary" href="/authentication">Get started</a><a class="btn" href="/signals">API reference</a><a class="btn" href="/openapi.yaml">OpenAPI definition</a></p></section>`;
   files["index.html"] = page("index.html", "Telco Signal API", `<h2>Signals</h2>${cards}
     <h2>How a request works</h2><ol class="steps"><li>Connect with <b>mutual TLS</b> using your registered client certificate (TLS 1.3 preferred, 1.2 minimum).</li><li>Obtain a short-lived <b>access token</b> with <code>private_key_jwt</code>; it is bound to your certificate.</li><li>Register a <b>consent or lawful-basis reference</b> for the subject, purpose and signal.</li><li>Call a signal endpoint with a <b>signed request</b>, the purpose code and the consent reference.</li></ol>
     <h2>Signal safety</h2>${callout("warn", "Unknown is not safe", `<p>Answers are four-state. <b>FALSE</b> is only ever returned when the telco gave an explicit, valid negative. A timeout, an error, an invalid response, an unrouted number or an unsupported signal is returned as <b>UNAVAILABLE</b> or <b>NOT_SUPPORTED</b>, never as "no swap", "no forwarding" or "match". Treat these as unknown, not as safe. They are not charged.</p>`)}
