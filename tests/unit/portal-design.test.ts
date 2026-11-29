@@ -73,7 +73,7 @@ describe("portal structure and navigation", () => {
   it("the OpenAPI page is a readable reference with the full YAML as a download and in a code box (not raw YAML)", () => {
     const t = html("openapi.html"); const yaml = readFileSync(join(dir, "openapi.yaml"), "utf8");
     expect(t).toContain('href="/openapi.yaml" download="openapi.yaml"'); expect(t).toContain('<details class="code-box" id="full-definition">');
-    for (const path of yaml.match(/^  \/[^\n]*(?=:$)/gm)?.map((x) => x.trim()) ?? []) expect(t, path).toContain(path);      // every operation in the definition is on the page
+    for (const path of yaml.match(/^ {2}\/[^\n]*(?=:$)/gm)?.map((x) => x.trim()) ?? []) expect(t, path).toContain(path);      // every operation in the definition is on the page
     for (const h of ["Overview", "Authentication", "Operations at a glance", "Signals", "Schemas", "Full definition"]) expect(t, h).toContain(`>${h}<`);
     for (const m of ["POST /v1/signals/sim-swap/check", "GET /v1/statements", "POST /oauth/token"]) expect(t, m).toContain(`<h3 id="${m.toLowerCase().replace(/[^a-z0-9]+/g, "-")}">`);
     expect(t).toContain("Request body"); expect(t).toContain("Responses"); expect(t).toContain("mutualTLS");
