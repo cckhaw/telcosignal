@@ -126,7 +126,7 @@ export async function buildParticipantServer(d: Deps): Promise<FastifyInstance> 
     if (code !== "RATE_LIMITED") await floorDelay(req);     // AB-09: refusals do not return measurably faster than a normal answer
     return reply.code(p.status).type("application/problem+json").send(p);
   });
-  app.setNotFoundHandler(async (req, reply) => { const p = problem("NOT_FOUND", req.id as string); return reply.code(404).send(p); });
+  app.setNotFoundHandler(async (req, reply) => { const p = problem("NOT_FOUND", req.id as string); return reply.code(404).type("application/problem+json").send(p); });
 
 
   async function authenticate(req: FastifyRequest, scope: string): Promise<Ctx> {

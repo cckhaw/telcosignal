@@ -163,7 +163,11 @@ export async function buildAdminServer(d: AdminDeps): Promise<{ app: FastifyInst
   });
 
   // ---------- route registration with RBAC, CSRF, Origin and tenant scoping ----------
+  // Read-only inventory of every route and the roles allowed on it, so a test can walk the whole portal and prove no route is open to the wrong role (M10).
+  const routeRoles: Array<{ method: string; path: string; roles: readonly string[] }> = [];
+  app.decorate("routeRoles", routeRoles);
   function route(method: "GET" | "POST", path: string, roles: readonly string[], fn: Handler) {
+    routeRoles.push({ method, path, roles });
     app.route({ method, url: path, handler: async (req, reply) => {
       const nonce = (req as FastifyRequest & { nonce?: string }).nonce ?? "";
       const user = await loadSession(req);

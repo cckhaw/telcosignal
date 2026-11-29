@@ -36,4 +36,11 @@ describe("GitHub Actions workflows", () => {
     expect(external.length).toBeGreaterThan(0);
     for (const l of external) expect(l, l).toMatch(/^FROM\s+\S+:[\w.-]+@sha256:[0-9a-f]{64}(\s+AS\s+\w+)?$/i);
   });
+  it("F-M10-3: the Docker build context excludes secrets, keys, the sandbox directory, history and logs", () => {
+    const ign = readFileSync(".dockerignore", "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+    for (const must of [".git", ".sandbox", "node_modules", ".env", ".env.*", "*.pem", "*.key", "*.log", "*.rdb"]) expect(ign, must).toContain(must);
+    const df = readFileSync("docker/Dockerfile", "utf8");
+    expect(df).not.toMatch(/^COPY\s+\.\s/m);        // never copy the whole context
+    expect(df).toMatch(/^USER\s+node/m);               // never run as root
+  });
 });
