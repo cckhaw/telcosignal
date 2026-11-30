@@ -16,12 +16,13 @@ describe("the refusal budget and audit attribution cannot be steered by a claime
   it("rotating client_id on /oauth/token does not buy a fresh budget: rows stay within the budget plus a summary", async () => {
     const budget = h.cfg.auditRefusalsPerMinute ?? 20;
     const before = (await audit("action LIKE 'request.rejected%'")).length;
-    const seen = new Set<number>();
+    const seen = new Set<number>(); const t0 = Date.now();
     for (let i = 0; i < 80; i++) seen.add(await token(h.bankB, `made-up-client-${i}`));
     expect([...seen].every((s) => s === 401 || s === 400)).toBe(true);
     await flush();
+    const windows = Math.floor(Date.now() / 60_000) - Math.floor(t0 / 60_000) + 1;     // one budget per minute touched
     const rows = (await audit("action LIKE 'request.rejected%'")).slice(before);
-    expect(rows.filter((r) => r.action === "request.rejected").length).toBeLessThanOrEqual(budget);
+    expect(rows.filter((r) => r.action === "request.rejected").length).toBeLessThanOrEqual(budget * windows);
     expect(rows.some((r) => r.action === "request.rejected.suppressed")).toBe(true);
   });
   it("no audit row is attributed to a name the caller chose: unverified refusals are 'anonymous'", async () => {
