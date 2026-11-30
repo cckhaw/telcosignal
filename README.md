@@ -39,7 +39,7 @@ independent penetration test and code review, and verification of the regulatory
 
 ## Architecture in one page
 
-Modular monolith (TypeScript, Node 22, Fastify) with **two separate listeners** and no shared routes:
+Modular monolith (TypeScript, Node 26, Fastify) with **two separate listeners** and no shared routes:
 
 * **Participant plane** (`src/participant-api`, :8443): mutual TLS (TLS 1.3 preferred, 1.2 minimum, AEAD only) → OAuth client credentials with
   `private_key_jwt` → access token bound to the client certificate (`cnf.x5t#S256`, ≤5 min) → signed request (compact JWS over method, path,
@@ -59,7 +59,7 @@ Details: [`docs/architecture.md`](docs/architecture.md) · [`docs/threat-model.m
 
 ## Quick start (local sandbox)
 
-Prerequisites: Node 22, Postgres 16 (superuser URL for setup), Redis. `docker compose` is provided in `deploy/compose.sandbox.yml` but has never
+Prerequisites: Node 26, Postgres 16 (superuser URL for setup), Redis. `docker compose` is provided in `deploy/compose.sandbox.yml` but has never
 been executed (unverified).
 
 ```bash

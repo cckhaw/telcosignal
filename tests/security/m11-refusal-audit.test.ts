@@ -15,14 +15,15 @@ describe("refusal audit suppression (R-034)", () => {
     const budget = h.cfg.auditRefusalsPerMinute ?? 20;
     const before = (await rows("bank-a")).filter((r) => r.action.startsWith("request.rejected")).length;
     const n = num("0", "9100");
-    const statuses = new Set<number>();
+    const statuses = new Set<number>(); const t0 = Date.now();
     for (let i = 0; i < 60; i++) statuses.add((await h.call(h.bankA, "POST", "/v1/signals/sim-swap/check", { body: { phoneNumber: n, purposeCode: "FRAUD_PREVENTION" } })).status);   // no consentRef: 400 every time
     expect([...statuses]).toEqual([400]);                         // every one is still refused with the same answer
     await flush();
+    const windows = Math.floor(Date.now() / 60_000) - Math.floor(t0 / 60_000) + 1;     // the budget is per minute: a run that crosses a minute boundary legitimately gets one budget per minute touched
     const after = (await rows("bank-a")).filter((r) => r.action.startsWith("request.rejected"));
     const full = after.filter((r) => r.action === "request.rejected").length - before;
     const summaries = after.filter((r) => r.action === "request.rejected.suppressed");
-    expect(full).toBeLessThanOrEqual(budget);
+    expect(full).toBeLessThanOrEqual(budget * windows);
     expect(summaries.length).toBeGreaterThanOrEqual(1);
     const counted = summaries.reduce((a, r) => a + Number((JSON.parse(r.detail_text) as { suppressed: number }).suppressed), 0);
     expect(full + counted).toBeGreaterThanOrEqual(60);             // audited in full + counted = everything refused: nothing silently dropped
