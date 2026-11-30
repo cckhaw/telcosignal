@@ -108,6 +108,7 @@ export async function buildParticipantServer(d: Deps): Promise<FastifyInstance> 
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   };
 
+  const peerThumbOrUndefined = (req: FastifyRequest): string | undefined => { try { return peerThumb(req); } catch { return undefined; } };
   const refusals = new RefusalAudit(d.audit, d.cfg.auditRefusalsPerMinute ?? 20);
   refusals.start();
   app.addHook("onClose", async () => { await refusals.stop(); });
@@ -127,7 +128,7 @@ export async function buildParticipantServer(d: Deps): Promise<FastifyInstance> 
     // Rate-limited and oversized requests are counted in the security log and request log, NOT written to the hash-chained audit
     // (an attacker above the limit must not be able to turn every refused request into a serialised database write).
     // Other refusals are audited per actor per minute up to a budget; the rest are counted and summarised in one chained row (R-034, src/audit/refusals.ts).
-    if (code !== "INTERNAL" && code !== "RATE_LIMITED" && code !== "PAYLOAD_TOO_LARGE") await refusals.refused({ correlationId: cid, actor, code, reason });
+    if (code !== "INTERNAL" && code !== "RATE_LIMITED" && code !== "PAYLOAD_TOO_LARGE") await refusals.refused({ correlationId: cid, actor, code, reason, peer: peerThumbOrUndefined(req) });
     const p = problem(code, cid);
     if (code !== "RATE_LIMITED") await floorDelay(req);     // AB-09: refusals do not return measurably faster than a normal answer
     return reply.code(p.status).type("application/problem+json").send(p);
@@ -165,10 +166,12 @@ export async function buildParticipantServer(d: Deps): Promise<FastifyInstance> 
       throw new ApiError("INVALID_REQUEST", "unsupported grant or client authentication");
     const clientId = f.get("client_id") ?? "", assertion = f.get("client_assertion") ?? "";
     if (!clientId || !assertion || assertion.length > 4000) throw new ApiError("INVALID_REQUEST", "missing parameters");
-    (req as FastifyRequest & { actor?: string }).actor = clientId;
     const client = await lookupClient(d.pool, clientId);
     if (!client || !clientUsable(client)) throw new ApiError("AUTHENTICATION_FAILED", "client not usable");
     await verifyClientAssertion(d.pool, d.store, { assertion, clientId, audience: d.cfg.tokenEndpoint, thumb });
+    // The actor is set only now that the client has PROVEN itself: client_id is a form field the caller chooses, so a refusal before this point is attributed to
+    // "anonymous" (and budgeted per verified certificate), never to a name the caller picked (audit attribution and the refusal budget cannot be steered by it).
+    (req as FastifyRequest & { actor?: string }).actor = clientId;
     const requested = (f.get("scope") ?? "").split(" ").filter(Boolean);
     const scope = (requested.length ? requested : client.scopes).filter((s) => client.scopes.includes(s));
     if (!scope.length || (requested.length && scope.length !== requested.length)) throw new ApiError("ACCESS_DENIED", "requested scope not permitted");
