@@ -36,9 +36,12 @@ describe("signal safety: failures are UNAVAILABLE / NOT_SUPPORTED, never FALSE",
     await expect(h.migrator.query("INSERT INTO usage_record(org_id, signal, outcome, billable, total_ms, correlation_id) VALUES ($1,'SIM_SWAP','UNAVAILABLE',true,1,'x')", [h.orgA])).rejects.toThrow(/check/i);
   });
   it("the timeout bound holds (< 2 s) and the telco error text never reaches the participant", async () => {
+    // 2 s on a local database. A managed database across the internet adds a round trip to every query in the request, so neon-verify sets a wider
+    // budget through TS_TEST_LATENCY_BUDGET_MS; it still fails if the request hangs. The default is not widened anywhere else.
+    const budget = Number(process.env["TS_TEST_LATENCY_BUDGET_MS"] ?? 2000);
     const t0 = Date.now();
     const r = await sim(num("3", "0012"));
-    expect(Date.now() - t0).toBeLessThan(2000);
+    expect(Date.now() - t0).toBeLessThan(budget);
     expect(JSON.stringify(r.json)).not.toContain("secret-internal-detail");
   });
   it("kill switches fail closed: participant -> 403, signal/telco -> UNAVAILABLE with no telco call", async () => {
