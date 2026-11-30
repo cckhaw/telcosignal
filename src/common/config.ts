@@ -13,6 +13,7 @@ export interface Config {
   telcoAllowList: string[];  // exact origins only
   telcoTimeoutMs: number;
   requestSkewSeconds: number;
+  auditRefusalsPerMinute?: number;  // R-034: refusals audited in full per actor, per class, per minute (the rest are counted and summarised); default 20
   minResponseMs?: number;           // AB-09 timing floor for refusals and telco-less answers (0 disables)
   rateLimitPerSecond: number;      // per client certificate, all routes
   tokenRateLimitPerSecond: number; // per client certificate, token endpoint
@@ -52,6 +53,7 @@ export function loadConfig(env = process.env): Config {
     telcoAllowList: need("TS_TELCO_ALLOWLIST").split(",").map((s) => s.trim()).filter(Boolean),
     telcoTimeoutMs: Number(process.env["TS_TELCO_TIMEOUT_MS"] ?? 2000),
     requestSkewSeconds: Number(process.env["TS_REQUEST_SKEW_SECONDS"] ?? 60),
+    auditRefusalsPerMinute: num("TS_AUDIT_REFUSALS_PER_MIN", 20),
     minResponseMs: Number(process.env["TS_MIN_RESPONSE_MS"] ?? 40),
     rateLimitPerSecond: Number(process.env["TS_RATE_LIMIT_RPS"] ?? 100),
     tokenRateLimitPerSecond: Number(process.env["TS_TOKEN_RATE_LIMIT_RPS"] ?? 10),

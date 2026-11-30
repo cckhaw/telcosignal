@@ -11,6 +11,7 @@ import { withOrgTx } from "../db/pool.js";
 import type { EphemeralStore } from "../common/store.js";
 import type { Kms } from "../kms/types.js";
 import type { Audit } from "../audit/audit.js";
+import { RefusalAudit } from "../audit/refusals.js";
 import type { AdapterSource } from "../adapters/registry.js";
 import { certThumbprint, issueAccessToken, verifyAccessToken, verifyClientAssertion, verifyRequestSignature } from "../identity/tokens.js";
 import { clientUsable, lookupClient, type ClientRec } from "../identity/clients.js";
@@ -107,6 +108,10 @@ export async function buildParticipantServer(d: Deps): Promise<FastifyInstance> 
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   };
 
+  const refusals = new RefusalAudit(d.audit, d.cfg.auditRefusalsPerMinute ?? 20);
+  refusals.start();
+  app.addHook("onClose", async () => { await refusals.stop(); });
+  app.decorate("flushRefusalAudit", () => refusals.flush(true));
   app.setErrorHandler(async (err, req, reply) => {
     const cid = (req.id as string) ?? randomUUID();
     let code: ErrorCode = "INTERNAL";
@@ -121,7 +126,8 @@ export async function buildParticipantServer(d: Deps): Promise<FastifyInstance> 
     secEvent({ cid, action: `request.${code.toLowerCase()}`, outcome: "failure", actor, reason });
     // Rate-limited and oversized requests are counted in the security log and request log, NOT written to the hash-chained audit
     // (an attacker above the limit must not be able to turn every refused request into a serialised database write).
-    if (code !== "INTERNAL" && code !== "RATE_LIMITED" && code !== "PAYLOAD_TOO_LARGE") await d.audit.record({ correlationId: cid, actor, action: "request.rejected", outcome: code, detail: { reason } }).catch(() => undefined);
+    // Other refusals are audited per actor per minute up to a budget; the rest are counted and summarised in one chained row (R-034, src/audit/refusals.ts).
+    if (code !== "INTERNAL" && code !== "RATE_LIMITED" && code !== "PAYLOAD_TOO_LARGE") await refusals.refused({ correlationId: cid, actor, code, reason });
     const p = problem(code, cid);
     if (code !== "RATE_LIMITED") await floorDelay(req);     // AB-09: refusals do not return measurably faster than a normal answer
     return reply.code(p.status).type("application/problem+json").send(p);

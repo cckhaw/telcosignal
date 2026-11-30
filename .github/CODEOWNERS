@@ -1,0 +1,18 @@
+# Security-sensitive paths. Effective as a required review only when the ruleset enables "Require review from Code Owners" (needs a second reviewer; see docs/reports/M11.md).
+/src/kms/                      @cckhaw
+/src/identity/                     @cckhaw
+/src/participant-api/          @cckhaw
+/src/admin/                    @cckhaw
+/src/audit/                    @cckhaw
+/src/db/                       @cckhaw
+/src/ratelimit/                @cckhaw
+/src/abuse/                    @cckhaw
+/src/common/redact.ts          @cckhaw
+/migrations/                   @cckhaw
+/docker/                       @cckhaw
+/.github/                      @cckhaw
+/tests/security/               @cckhaw
+/tests/pentest/                @cckhaw
+/docs/security/                @cckhaw
+/docs/release/                 @cckhaw
+/docs/threat-model.md          @cckhaw
