@@ -12,7 +12,7 @@ const SECURITY_CODES = new Set(["AUTHENTICATION_FAILED", "REPLAY_REJECTED", "ACC
 export const refusalClass = (code: string): RefusalClass => (SECURITY_CODES.has(code) ? "security" : "other");
 const WINDOW_MS = 60_000;
 
-interface Bucket { win: number; audited: number; suppressed: number; actor: string; cls: RefusalClass }
+interface Bucket { win: number; audited: number; suppressed: number; actor: string; cls: RefusalClass; peer?: string }
 
 export class RefusalAudit {
   private readonly buckets = new Map<string, Bucket>();
@@ -25,21 +25,24 @@ export class RefusalAudit {
   async stop(): Promise<void> { if (this.timer) clearInterval(this.timer); this.timer = undefined; await this.flush(true); }
 
   /** Audit this refusal in full, or count it. Never throws (a refusal must still be answered). */
-  async refused(e: { correlationId: string; actor: string; code: string; reason: string }): Promise<"audited" | "suppressed"> {
-    const cls = refusalClass(e.code); const key = `${e.actor}\u0000${cls}`; const win = Math.floor(this.now() / WINDOW_MS);
+  /** `actor` must be a VERIFIED client id or "anonymous". `peer` (the verified TLS client certificate thumbprint) is what an unauthenticated refusal is budgeted against:
+   *  anything the caller merely claims (a client_id form field, a header) must never choose its own budget, or rotating it would bypass the limit. */
+  async refused(e: { correlationId: string; actor: string; code: string; reason: string; peer?: string | undefined }): Promise<"audited" | "suppressed"> {
+    const cls = refusalClass(e.code); const peer = e.actor === "anonymous" ? (e.peer ?? "none").slice(0, 16) : undefined;
+    const key = `${peer !== undefined ? `peer:${peer}` : `actor:${e.actor}`}\u0000${cls}`; const win = Math.floor(this.now() / WINDOW_MS);
     let b = this.buckets.get(key);
     if (b && b.win !== win) { await this.summarise(b); b = undefined; }
-    if (!b) { b = { win, audited: 0, suppressed: 0, actor: e.actor, cls }; this.buckets.set(key, b); }
+    if (!b) { b = { win, audited: 0, suppressed: 0, actor: e.actor, cls, ...(peer !== undefined ? { peer } : {}) }; this.buckets.set(key, b); }
     if (b.audited >= this.perMinute) { b.suppressed += 1; return "suppressed"; }
     b.audited += 1;
-    await this.audit.record({ correlationId: e.correlationId, actor: e.actor, action: "request.rejected", outcome: e.code, detail: { reason: e.reason } }).catch(() => undefined);
+    await this.audit.record({ correlationId: e.correlationId, actor: e.actor, action: "request.rejected", outcome: e.code, detail: { reason: e.reason, ...(b.peer !== undefined ? { peer: b.peer } : {}) } }).catch(() => undefined);
     return "audited";
   }
 
   private async summarise(b: Bucket): Promise<void> {
     if (b.suppressed === 0) return;
     const n = b.suppressed; b.suppressed = 0;
-    await this.audit.record({ correlationId: `suppressed-${b.win}`, actor: b.actor, action: "request.rejected.suppressed", outcome: b.cls, detail: { suppressed: n, audited: b.audited, window_s: WINDOW_MS / 1000, window_start_ms: b.win * WINDOW_MS } }).catch(() => { b.suppressed += n; });
+    await this.audit.record({ correlationId: `suppressed-${b.win}`, actor: b.actor, action: "request.rejected.suppressed", outcome: b.cls, detail: { suppressed: n, audited: b.audited, window_s: WINDOW_MS / 1000, window_start_ms: b.win * WINDOW_MS, ...(b.peer !== undefined ? { peer: b.peer } : {}) } }).catch(() => { b.suppressed += n; });
   }
   /** Write the summary rows of finished windows (all windows when `all`), and forget idle buckets. */
   async flush(all = false): Promise<void> {

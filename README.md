@@ -31,6 +31,7 @@ SBOM, residual-risk register with proposed owners, runbooks).
 | M9 | Residual-risk items that could be fixed in code: sliding-window quotas (R-009), shared admin counters (R-015), base image pinned by digest (R-026), per-person location cap across participants (R-029, partly), price coverage enforced in the database (R-033). The rest need a decision, vendor, owner or production data | [report](docs/reports/M9.md) |
 | M10 | Third audit and VAPT: static and supply-chain checks, live DAST and pen test (all clean), new attack suites (signature rebinding, path and method confusion, races, token and certificate pairing, a generated admin access-control matrix, a database privilege audit); 3 low or informational findings fixed. Self-conducted, not independent | [report](docs/security/m10-audit-and-vapt.md) |
 | M11 | R-034: refused requests are audited per actor per minute up to a budget, the rest counted and summarised in one chained row; CODEOWNERS for the security-sensitive paths | [report](docs/reports/M11.md) |
+| M12 | Fourth audit: clean dependency, static, secret and workflow checks; one finding in the M11 code fixed (the refusal budget could be chosen through the claimed client_id). Self-conducted, not independent | [report](docs/security/m12-audit.md) |
 
 What is **not** done is listed, with proposed owners, in [`docs/release/residual-risks.md`](docs/release/residual-risks.md). The largest items: hosting for the
 participant mTLS endpoint (Vercel cannot terminate client certificates), data residency of Neon in Singapore, a real KMS/HSM, WAF/DDoS, an
