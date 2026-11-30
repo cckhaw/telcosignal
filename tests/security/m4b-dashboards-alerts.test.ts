@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
-import { startHarness, num, numB, numC, type Harness } from "../helpers/harness.js";
+import { startHarness, num, numB, numC, type Harness, withDb} from "../helpers/harness.js";
 import { startAdmin, type Admin, type Session } from "../helpers/admin-harness.js";
 import { loadDashboard, type Dashboard, type Filters } from "../../src/admin/dashboard.js";
 import { percentile, refreshRollups, BOUNDS } from "../../src/ops/rollups.js";
@@ -9,7 +9,7 @@ import { runRetention } from "../../src/ops/retention.js";
 
 let h: Harness, a: Admin; const S: Record<string, Session> = {};
 const body = (n: string, ref: string, extra: Record<string, unknown> = {}) => ({ phoneNumber: n, consentRef: ref, purposeCode: "FRAUD_PREVENTION", ...extra });
-const su = async <T>(fn: (c: pg.Client) => Promise<T>) => { const c = new pg.Client({ connectionString: h.adminUrl.replace(/\/[^/]*$/, `/${h.dbName}`) }); await c.connect(); try { return await fn(c); } finally { await c.end(); } };
+const su = async <T>(fn: (c: pg.Client) => Promise<T>) => { const c = new pg.Client({ connectionString: withDb(h.adminUrl, h.dbName) }); await c.connect(); try { return await fn(c); } finally { await c.end(); } };
 const dash = async (f: Filters, staff = true, org: string | null = null): Promise<Dashboard> => {
   const c = await a.pool.connect();
   try { await c.query("BEGIN"); await c.query("SELECT set_config('app.admin_scope',$1,true), set_config('app.org_id',$2,true)", [staff ? "all" : "org", org ?? ""]); const r = await loadDashboard(c, f, { staff }); await c.query("ROLLBACK"); return r; } finally { c.release(); }

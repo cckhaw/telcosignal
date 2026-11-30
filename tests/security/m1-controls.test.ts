@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { readFileSync, writeFileSync } from "node:fs";
 import { request, Agent } from "undici";
 import pg from "pg";
-import { startHarness, num, type Harness } from "../helpers/harness.js";
+import { startHarness, num, type Harness, withDb} from "../helpers/harness.js";
 import { verifyAuditChain } from "../../src/audit/audit.js";
 import { withOrgTx, makePool } from "../../src/db/pool.js";
 import { subjectHash } from "../../src/consent/consent.js";
@@ -174,7 +174,7 @@ describe("audit log: append-only, hash-chained, external copy", () => {
     await expect(h.migrator.query("DELETE FROM audit_log")).rejects.toThrow(/append-only|permission denied/i);
   });
   it("tampering by a superuser is detected by the chain and by the external copy", async () => {
-    const su = new pg.Client({ connectionString: h.adminUrl.replace(/\/[^/]*$/, `/${h.dbName}`) }); await su.connect();
+    const su = new pg.Client({ connectionString: withDb(h.adminUrl, h.dbName) }); await su.connect();
     await su.query("ALTER TABLE audit_log DISABLE TRIGGER audit_no_update");
     await su.query("UPDATE audit_log SET outcome='TAMPERED' WHERE seq = 3");
     expect((await verifyAuditChain(h.reporting, h.auditSink)).ok).toBe(false);

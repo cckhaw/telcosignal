@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
 import { createHash } from "node:crypto";
-import { startHarness, num, type Harness } from "../helpers/harness.js";
+import { startHarness, num, type Harness, withDb} from "../helpers/harness.js";
 import { startAdmin, type Admin, type Session, type R } from "../helpers/admin-harness.js";
 
 let h: Harness, a: Admin;
@@ -14,7 +14,7 @@ beforeAll(async () => {
 afterAll(async () => { await a.stop(); await h.stop(); });
 const idOf = (r: R) => r.location!.split("/").pop()!;
 const status = async (id: string) => (await h.migrator.query("SELECT status FROM config_change WHERE id=$1", [id])).rows[0].status as string;
-const su = async <T>(fn: (c: pg.Client) => Promise<T>): Promise<T> => { const c = new pg.Client({ connectionString: h.adminUrl.replace(/\/[^/]*$/, `/${h.dbName}`) }); await c.connect(); try { return await fn(c); } finally { await c.end(); } };
+const su = async <T>(fn: (c: pg.Client) => Promise<T>): Promise<T> => { const c = new pg.Client({ connectionString: withDb(h.adminUrl, h.dbName) }); await c.connect(); try { return await fn(c); } finally { await c.end(); } };
 const rate = (org: string, max: string, signal = "SIM_SWAP") => ({ kind: "RATE_LIMIT", orgId: org, signal, maxPerMinute: max });
 const limitOf = async (org: string, signal = "SIM_SWAP") => (await h.migrator.query("SELECT max_per_minute m FROM rate_limit_override WHERE org_id=$1 AND signal=$2", [org, signal])).rows[0]?.m as number | undefined;
 const decideSql = (id: string, who: string, approve = true, age = 10) => a.pool.query("SELECT cfg_decide($1,$2,$3,'t',$4)", [id, who, approve, age]);

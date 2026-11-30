@@ -193,3 +193,6 @@ export async function startHarness(opts: { store?: EphemeralStore; telcoTimeoutM
   };
   return h;
 }
+
+/** The same server and credentials with another database name. A URL object, not a regex: a managed server's URL carries query parameters (sslmode) that must survive. */
+export const withDb = (url: string, db: string): string => { const u = new URL(url); u.pathname = `/${db}`; return u.toString(); };
