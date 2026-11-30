@@ -12,6 +12,7 @@ concurrency:
 jobs:
   neon:
     # Only ever from main: a dispatch from another branch would run that branch's code with the database secrets.
+    environment: neon
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 35
