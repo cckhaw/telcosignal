@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
-import { startHarness, num, numB, numC, type Harness } from "../helpers/harness.js";
+import { startHarness, num, numB, numC, type Harness, withDb} from "../helpers/harness.js";
 import { startAdmin, type Admin, type Session } from "../helpers/admin-harness.js";
 import { csvLine } from "../../src/admin/dashboard.js";
 import { CATALOGUE } from "../../src/common/errors.js";
@@ -9,7 +9,7 @@ import { classifyReason } from "../../src/resilience/classify.js";
 let h: Harness, a: Admin; const S: Record<string, Session> = {};
 const NUMS = { fail: num("3", "6001"), ok: num("1", "6002"), unsupported: numB("0", "6003"), noconsent: num("0", "6004"), timeout: num("2", "6005"), kyc: num("0", "6006") };
 const corr: Record<string, string> = {};
-const su = async <T>(fn: (c: pg.Client) => Promise<T>) => { const c = new pg.Client({ connectionString: h.adminUrl.replace(/\/[^/]*$/, `/${h.dbName}`) }); await c.connect(); try { return await fn(c); } finally { await c.end(); } };
+const su = async <T>(fn: (c: pg.Client) => Promise<T>) => { const c = new pg.Client({ connectionString: withDb(h.adminUrl, h.dbName) }); await c.connect(); try { return await fn(c); } finally { await c.end(); } };
 const body = (n: string, ref: string) => ({ phoneNumber: n, consentRef: ref, purposeCode: "FRAUD_PREVENTION" });
 beforeAll(async () => {
   h = await startHarness({ telcoTimeoutMs: 500 }); a = await startAdmin(h);

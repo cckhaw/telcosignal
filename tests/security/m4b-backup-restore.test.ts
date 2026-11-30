@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, statSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
-import { startHarness, num, type Harness } from "../helpers/harness.js";
+import { startHarness, num, type Harness, withDb} from "../helpers/harness.js";
 import { startAdmin, type Admin } from "../helpers/admin-harness.js";
 import { backupDatabase, restoreDatabase, fingerprint } from "../../src/ops/backup.js";
 import { generateStatements } from "../../src/metering/statements.js";
@@ -12,7 +12,7 @@ import { makePool } from "../../src/db/pool.js";
 import { verifyAuditChain } from "../../src/audit/audit.js";
 
 let h: Harness, a: Admin; const dir = mkdtempSync(join(tmpdir(), "bk-")); let restoredDb = ""; let restoredUrl = (role: string) => role;
-const su = (db: string) => h.adminUrl.replace(/\/[^/]*$/, `/${db}`);
+const su = (db: string) => withDb(h.adminUrl, db);
 beforeAll(async () => {
   h = await startHarness(); a = await startAdmin(h);
   const alice = await a.login("alice"), bob = await a.login("bob");
