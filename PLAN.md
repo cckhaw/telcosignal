@@ -18,7 +18,7 @@ If a requirement would weaken 1 or 2, work stops on that item and it is logged i
 | "If 5-hour limit is hit, wait and continue" | Work is committed per milestone so it is resumable from git. |
 
 ## 3. Stack
-TypeScript, Node 22 LTS, Fastify, Postgres (local for dev/test; Neon aws-ap-southeast-1 later, blocked on approval),
+TypeScript, Node 26 (moved from Node 22 in M12), Fastify, Postgres (local for dev/test; Neon aws-ap-southeast-1 later, blocked on approval),
 Redis (local only; behind `ReplayStore`/`RateLimitStore` interfaces), OpenAPI 3.1, Docker Compose, OpenTelemetry.
 Modular monolith, **two separate Fastify listeners** (participant :8443 mTLS, admin :9443 isolated), plus mock telcos A/B/C and mock aggregator as separate processes.
 

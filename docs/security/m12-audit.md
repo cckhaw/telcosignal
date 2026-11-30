@@ -35,3 +35,7 @@ Everything changed since the M10 audit (the refusal-audit suppression, the Neon 
 ## What this does not show
 
 An independent test; real telcos; real key management or HSM; the hosting that will terminate participant mutual TLS; legal basis for the signals; load beyond the sandbox. Gates G1 to G10 stay open.
+
+## Addendum (2026-11-30): re-scan after the move to Node 26
+
+Dependency audit (with signatures, all and production-only) 0; Semgrep 0 (152 rules, 167 files); no keys or tokens in tracked files; installed tree consistent; 455 tests pass on Node 26.13.1; CI on `main` and the production deploy succeeded. Details in `docs/release/test-and-scan-report.md`. These checks find known weaknesses; they cannot show that no breach has occurred, because there is no production traffic or real data on this platform to examine, and the platform is not approved for live data.
