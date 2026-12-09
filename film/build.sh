@@ -8,7 +8,7 @@ LIB=${LIB:-$HOME/lemo-opuscar}; export LIB   # the library clone; set LIB if it 
 [ -s "$HERE/fonts/Jost.ttf" ] || curl -fsSL -g -o "$HERE/fonts/Jost.ttf" "https://raw.githubusercontent.com/google/fonts/86aced91de05cd4f96a06838124cca45be337b2b/ofl/jost/Jost[wght].ttf"   # OFL font, not kept in git
 cd "$LIB"; PY=.venv/bin/python
 $PY core/tts/tts.py "$HERE/lines.json" "$HERE/voices"                 # voice (Kokoro, offline)
-$PY core/tts/asr_check.py "$HERE/lines.json" "$HERE/voices"           # whisper check, line by line
+$PY core/tts/asr_check.py "$HERE/lines.json" "$HERE/voices" --model small         # whisper check, line by line
 node core/render/events.mjs "$HERE"                                   # picture events → events.json
 $PY "$HERE/mix.py"                                                    # score + ambience + foley + voice → mix.wav
 $PY "$HERE/tools/subs.py" && $PY core/render/srt.py "$HERE/out/srt.json" "$HERE/subtitles_en.srt"

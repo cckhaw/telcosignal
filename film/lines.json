@@ -2,7 +2,7 @@
  {
   "id": "L1",
   "t": 4.4,
-  "text": "A bank has one question about a phone number: was the SIM just swapped?",
+  "text": "A bank has one question about a phone number: was the sim just swapped?",
   "voice": "af_bella",
   "speed": 0.95
  },
@@ -51,7 +51,7 @@
  {
   "id": "L8",
   "t": 40.0,
-  "text": "Eight signals: SIM swap, device swap, call forwarding, identity match, number recycling, line tenure, location, roaming.",
+  "text": "Eight signals: sim swap, device swap, call forwarding, identity match, number recycling, line tenure, location, roaming.",
   "voice": "af_bella",
   "speed": 0.95,
   "asr": "8 signals, SIM swap, device swap, call forwarding, identity match, number recycling, line tenure, location, roaming."
