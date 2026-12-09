@@ -1,0 +1,8 @@
+out/
+mix.wav
+voices/*.wav
+events.json
+*.mp4
+poster.jpg
+fonts/*.ttf
+__pycache__/

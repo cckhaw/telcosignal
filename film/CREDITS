@@ -1,0 +1,20 @@
+Telco Signal API (film): third-party assets and their licences
+
+Typeface
+- Jost (Owen Earle / Indestructible Type), SIL Open Font License 1.1. Source: Google Fonts, https://github.com/google/fonts/tree/main/ofl/jost. Licence text: fonts/Jost-OFL.txt. Fetched into fonts/Jost.ttf by build.sh (not kept in git).
+
+Voice
+- Narration generated offline with Kokoro-82M (voice af_bella) via kokoro-onnx. Model: https://huggingface.co/hexgrad/Kokoro-82M, Apache-2.0. The voice is synthetic.
+- Speech check only (not in the film): faster-whisper, MIT.
+
+Music and sound
+- No samples and no third-party recordings. The score (marimba, kalimba, glockenspiel, pizzicato bass, shaker, woodblock), the ambience and all foley are synthesised in code (mix.py, numpy / scipy) with helpers from the Lemo-Opuscar library's core/audio/sfx.py.
+
+Picture
+- All drawing is code on Canvas 2D. engine.js is the Isometric Infographic engine from the Lemo-Opuscar library (https://github.com/lemomo-ai/lemo-opuscar), copied without changes.
+- No photographs, logos or third-party images. The bank, phone, towers, data centres and icons are drawn from scratch.
+
+Subject matter
+- Facts about the Telco Signal API come from https://telcosignal.khaw.cc (a sandbox developer portal; synthetic data only). See FACTS.md. The phone-number prefix shown (+6099900…) is the sandbox's reserved synthetic range, not a real number.
+
+You are responsible for the materials you use in this film.

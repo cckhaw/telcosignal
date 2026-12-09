@@ -1,0 +1,51 @@
+1
+00:00:04,400 --> 00:00:10,100
+A bank has one question about a phone number: was the SIM just swapped?
+
+2
+00:00:10,200 --> 00:00:12,600
+Every question passes three checks:
+
+3
+00:00:12,600 --> 00:00:16,000
+a certificate, a short-lived token, and a signature.
+
+4
+00:00:16,100 --> 00:00:18,000
+And it carries consent.
+
+5
+00:00:18,000 --> 00:00:21,800
+Behind the API, three telcos speak three different languages.
+
+6
+00:00:22,700 --> 00:00:25,100
+The platform speaks each one.
+
+7
+00:00:25,200 --> 00:00:28,700
+A clear answer comes back true or false.
+
+8
+00:00:28,800 --> 00:00:31,200
+A garbled one, or silence,
+
+9
+00:00:33,900 --> 00:00:35,700
+comes back unavailable.
+
+10
+00:00:35,800 --> 00:00:39,000
+False only ever means an explicit no.
+
+11
+00:00:40,000 --> 00:00:44,200
+Eight signals: SIM swap, device swap, call forwarding,
+
+12
+00:00:44,300 --> 00:00:49,200
+identity match, number recycling, line tenure, location, roaming.
+
+13
+00:00:49,400 --> 00:00:51,500
+Unknown is not safe.
