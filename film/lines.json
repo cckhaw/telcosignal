@@ -1,0 +1,66 @@
+[
+ {
+  "id": "L1",
+  "t": 4.4,
+  "text": "A bank has one question about a phone number: was the SIM just swapped?",
+  "voice": "af_bella",
+  "speed": 0.95
+ },
+ {
+  "id": "L2",
+  "t": 10.2,
+  "text": "Every question passes three checks: a certificate, a short-lived token, and a signature.",
+  "voice": "af_bella",
+  "speed": 0.95
+ },
+ {
+  "id": "L3",
+  "t": 16.1,
+  "text": "And it carries consent.",
+  "voice": "af_bella",
+  "speed": 0.95
+ },
+ {
+  "id": "L4",
+  "t": 18.0,
+  "text": "Behind the API, three telcos speak three different languages. The platform speaks each one.",
+  "voice": "af_bella",
+  "speed": 0.95
+ },
+ {
+  "id": "L5",
+  "t": 25.2,
+  "text": "A clear answer comes back true or false.",
+  "voice": "af_bella",
+  "speed": 0.95
+ },
+ {
+  "id": "L6",
+  "t": 28.8,
+  "text": "A garbled one, or silence,",
+  "voice": "af_bella",
+  "speed": 0.92
+ },
+ {
+  "id": "L7",
+  "t": 33.9,
+  "text": "comes back unavailable. False only ever means an explicit no.",
+  "voice": "af_bella",
+  "speed": 0.95
+ },
+ {
+  "id": "L8",
+  "t": 40.0,
+  "text": "Eight signals: SIM swap, device swap, call forwarding, identity match, number recycling, line tenure, location, roaming.",
+  "voice": "af_bella",
+  "speed": 0.95,
+  "asr": "8 signals, SIM swap, device swap, call forwarding, identity match, number recycling, line tenure, location, roaming."
+ },
+ {
+  "id": "L9",
+  "t": 49.4,
+  "text": "Unknown is not safe.",
+  "voice": "af_bella",
+  "speed": 0.9
+ }
+]
